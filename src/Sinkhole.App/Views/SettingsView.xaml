@@ -1,0 +1,85 @@
+<UserControl x:Class="Sinkhole.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Shown" />
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+            <Setter Property="Margin" Value="0,16,0,6" />
+        </Style>
+    </UserControl.Resources>
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <Border Style="{StaticResource Card}" Margin="16,0,16,16" Padding="18,16" MaxWidth="560" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock FontSize="23" FontWeight="Bold" TextWrapping="Wrap"><Run Text="{Binding Heading, Mode=OneWay}" /><Run Text="{Binding HeadingEnd, Mode=OneWay}" Foreground="{StaticResource Brand}" /></TextBlock>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="ADDRESS" />
+                <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Pi-hole address" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="Such as pi.hole or 192.168.1.2. Without http:// in front, SINKHOLE uses https." />
+                <Border Background="#1F1C16" BorderBrush="#5C4A1C" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,8,0,0"
+                        Visibility="{Binding IsPlainHttp, Converter={StaticResource Shown}}">
+                    <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource Warn}"
+                               Text="http:// isn't encrypted: someone on your network could read the password. Pi-hole v6 normally answers on https:// too." />
+                </Border>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="PASSWORD" />
+                <PasswordBox x:Name="PasswordField" PasswordChanged="OnPassword" AutomationProperties.Name="Password">
+                    <PasswordBox.Style>
+                        <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding NoPassword}" Value="True"><Setter Property="IsEnabled" Value="False" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </PasswordBox.Style>
+                </PasswordBox>
+                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{Binding PasswordHint}" />
+                <CheckBox Content="Remove the saved password" IsChecked="{Binding NoPassword}" Margin="0,10,0,0"
+                          Visibility="{Binding HasSavedPassword, Converter={StaticResource Shown}}" />
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="REFRESH EVERY (SECONDS)" />
+                <TextBox Text="{Binding Refresh, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Seconds between refreshes" />
+
+                <StackPanel Visibility="{Binding TrustsCertificate, Converter={StaticResource Shown}}" Margin="0,16,0,0">
+                    <TextBlock Style="{StaticResource Hint}" Text="You trust this Pi-hole's own certificate. Any other untrusted one will be refused." />
+                    <Button Content="Stop trusting it" Command="{Binding Forget}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,18,0,0" Visibility="{Binding HasMessage, Converter={StaticResource Shown}}"
+                           AutomationProperties.LiveSetting="Assertive">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Good}" Value="True"><Setter Property="Foreground" Value="{StaticResource Ok}" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <Border Background="{StaticResource Raised}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,10,0,0"
+                        Visibility="{Binding HasOffer, Converter={StaticResource Shown}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="ITS CERTIFICATE (SHA-256)" />
+                        <TextBlock Text="{Binding OfferedText}" FontFamily="{StaticResource Mono}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,8" />
+                        <TextBlock Style="{StaticResource Hint}" Text="Trust it only if you're on your own network. SINKHOLE will then accept this one certificate and no other untrusted one." />
+                        <Button Content="Trust this certificate" Command="{Binding Trust}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <WrapPanel Margin="0,20,0,0">
+                    <Button Style="{StaticResource Primary}" Content="{Binding SaveText}" Command="{Binding Save}" IsDefault="True" Margin="0,0,8,0" MinWidth="96" />
+                    <Button Content="Test" Command="{Binding Test}" Margin="0,0,8,0" />
+                    <Button Content="Save anyway" Command="{Binding SaveAnyway}" Margin="0,0,8,0" Visibility="{Binding CanSaveAnyway, Converter={StaticResource Shown}}" />
+                    <Button Content="Cancel" Command="{Binding Close}" IsCancel="True" Visibility="{Binding CanClose, Converter={StaticResource Shown}}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

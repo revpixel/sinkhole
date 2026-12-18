@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <Company>cyberdynenetwork.com</Company>
+    <Copyright>© 2026 cyberdynenetwork.com</Copyright>
+    <Product>SINKHOLE</Product>
+  </PropertyGroup>
+</Project>

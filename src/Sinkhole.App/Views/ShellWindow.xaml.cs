@@ -1,0 +1,99 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using Sinkhole.App.Shell;
+using Sinkhole.Core;
+
+namespace Sinkhole.App.Views;
+
+public partial class ShellWindow : Window
+{
+    private readonly ShellViewModel _shell;
+    private readonly Action<UIElement> _showMenu;
+    private readonly DispatcherTimer _settled = new() { Interval = TimeSpan.FromMilliseconds(600) };
+    private DesktopPin? _pin;
+
+    internal ShellWindow(ShellViewModel shell, Action<UIElement> showMenu)
+    {
+        (_shell, _showMenu) = (shell, showMenu);
+        DataContext = shell;
+        InitializeComponent();
+        _settled.Tick += (_, _) =>
+        {
+            _settled.Stop();
+            if (WindowState == WindowState.Normal) _shell.Remember(_shell.Pinned, Place);
+        };
+    }
+
+    internal void Appear()
+    {
+        var place = OnScreen(_shell.Window) ?? Corner();
+        (Left, Top, Width, Height) = (place.Left, place.Top, place.Width, place.Height);
+
+        ShowInTaskbar = !_shell.Pinned;
+        _pin = new DesktopPin(this);
+        // Windows 11 rounds the corners; older versions ignore this.
+        _ = Native.DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, Native.DWMWA_WINDOW_CORNER_PREFERENCE, Native.DWMWCP_ROUND, sizeof(int));
+        Show();
+        _pin.Pinned = _shell.Pinned;
+
+        // Only moves from here on are the user's, and worth saving.
+        LocationChanged += (_, _) => Moved();
+        SizeChanged += (_, _) => Moved();
+        StateChanged += (_, _) => { if (_shell.Pinned && WindowState != WindowState.Normal) WindowState = WindowState.Normal; };
+        _shell.PropertyChanged += OnShell;
+        Closed += (_, _) => { _settled.Stop(); _shell.PropertyChanged -= OnShell; };
+    }
+
+    internal void Peek() => _pin?.Peek();
+
+    /// <summary>Set when the app quits. Until then, closing the window (Alt+F4) only hides it; the tray icon brings it back.</summary>
+    internal bool Quitting { get; set; }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!Quitting) { e.Cancel = true; Hide(); }
+        base.OnClosing(e);
+    }
+
+    internal void SetPinned(bool pinned)
+    {
+        _shell.Remember(pinned, Place);
+        ShowInTaskbar = !pinned;
+        if (_pin is null) return;
+        _pin.Pinned = pinned;
+        if (!pinned) _pin.Peek();
+    }
+
+    private void OnShell(object? sender, PropertyChangedEventArgs e)
+    {
+        // Nobody should have to type a password behind another window.
+        if (e.PropertyName == nameof(ShellViewModel.Editing) && _shell.Editing is not null) Peek();
+    }
+
+    private WindowPlace Place => new(Left, Top, ActualWidth, ActualHeight);
+    private void Moved() { _settled.Stop(); _settled.Start(); }
+
+    /// <summary>The saved place, unless a screen has gone and too little of it would show.</summary>
+    private static WindowPlace? OnScreen(WindowPlace? place)
+    {
+        if (place is null || !double.IsFinite(place.Left + place.Top + place.Width + place.Height)) return null;
+        var screens = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+        var window = new Rect(place.Left, place.Top, Math.Max(380, place.Width), Math.Max(300, place.Height));
+        var visible = Rect.Intersect(screens, window);
+        // The header has to be reachable, or the window couldn't be moved back.
+        return !visible.IsEmpty && visible is { Width: >= 120, Height: >= 60 } && window.Top >= screens.Top
+            ? new WindowPlace(window.Left, window.Top, window.Width, window.Height) : null;
+    }
+
+    private static WindowPlace Corner()
+    {
+        var area = SystemParameters.WorkArea;
+        return new WindowPlace(area.Right - 480 - 24, area.Top + 24, 480, Math.Max(300, Math.Min(800, area.Height - 48)));
+    }
+
+    private void OnDrag(object sender, MouseButtonEventArgs e) { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); }
+    private void OnMenu(object sender, RoutedEventArgs e) => _showMenu((UIElement)sender);
+}

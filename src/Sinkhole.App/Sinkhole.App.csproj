@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the notification-area icon -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Sinkhole</AssemblyName>
+    <RootNamespace>Sinkhole.App</RootNamespace>
+    <AssemblyTitle>SINKHOLE</AssemblyTitle>
+    <Description>SINKHOLE: your Pi-hole, on your desktop.</Description>
+    <ApplicationIcon>Assets/Sinkhole.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- DPI awareness is in the manifest, which WPF reads; the warning is meant for Windows Forms windows. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="Assets/Sinkhole.ico" />
+    <Resource Include="Assets/Fonts/*.ttf" />
+    <ProjectReference Include="..\Sinkhole.Core\Sinkhole.Core.csproj" />
+  </ItemGroup>
+</Project>

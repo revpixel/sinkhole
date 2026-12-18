@@ -1,0 +1,58 @@
+# SINKHOLE
+
+Your Pi-hole, on your Windows desktop. A small dashboard that sits behind your windows, stays put through Win+D, and
+shows what your Pi-hole is doing.
+
+For Pi-hole v6 and Windows 10/11. Not affiliated with Pi-hole.
+
+## What it shows
+
+- Queries, blocked queries, share blocked, domains on your blocklists, active clients, and whether blocking is on
+- Allowed and blocked queries over the last 24 hours
+- Top blocked domains, and top clients by blocked or by all queries
+- Activity per client over the last 24 hours
+
+Drag it by the header, resize it from any edge, and it remembers its place. The "⋯" button and the tray icon have the
+same menu: bring to front, refresh, pin to desktop, start with Windows, quit. If the Pi-hole can't be reached, the last
+numbers stay up, marked as old, and SINKHOLE retries more and more slowly.
+
+## Connecting
+
+Enter the address (`pi.hole`, `192.168.1.2`) and a password. An **app password** (Pi-hole: Settings > Web interface /
+API) is best: it works with two-factor sign-in and you can cancel it on its own.
+
+Pi-hole makes its own HTTPS certificate, which Windows doesn't know. SINKHOLE shows its fingerprint and asks once.
+
+## Security
+
+- **Read-only.** Apart from signing in and out, it only sends requests that read statistics.
+- **HTTPS unless you type `http://`**, which shows a warning.
+- **One certificate, not "ignore errors".** Trusting a certificate means that exact one; any other untrusted one is refused.
+- **The password is encrypted** with Windows data protection for your account, and only opens for the same address and
+  certificate it was saved with.
+- It signs out when it quits, follows no redirects, uses no proxy, and talks to nothing but your Pi-hole. There is no
+  telemetry and no update check.
+
+Settings are in `%APPDATA%\Sinkhole\settings.json`.
+
+## Building
+
+Needs the .NET 10 SDK or later.
+
+```powershell
+dotnet test tests/Sinkhole.Tests
+dotnet run --project tests/Sinkhole.MockPihole            # a pretend Pi-hole on http://127.0.0.1:8099
+dotnet run --project src/Sinkhole.App
+pwsh build/publish.ps1                                    # dist/Sinkhole.exe
+```
+
+The mock's password is `test-password`. Add `-- --https` for https://127.0.0.1:8444 with a self-signed certificate. Set
+`SINKHOLE_DATA_DIR` to a spare folder to keep a development copy apart from your own.
+
+| Folder | What's in it |
+|---|---|
+| `src/Sinkhole.Core` | Pi-hole client, settings, retry rules. No user interface. |
+| `src/Sinkhole.App` | The WPF app. `Shell/DesktopPin.cs` keeps it on the desktop. |
+| `tests` | Tests, and the mock Pi-hole they use |
+
+The fonts are Space Grotesk and JetBrains Mono, both under the SIL Open Font License (see `src/Sinkhole.App/Assets/Fonts`).

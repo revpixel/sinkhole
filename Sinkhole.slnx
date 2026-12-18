@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sinkhole.App/Sinkhole.App.csproj" />
+    <Project Path="src/Sinkhole.Core/Sinkhole.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sinkhole.MockPihole/Sinkhole.MockPihole.csproj" />
+    <Project Path="tests/Sinkhole.Tests/Sinkhole.Tests.csproj" />
+  </Folder>
+</Solution>
