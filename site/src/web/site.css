@@ -25,7 +25,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 60px; /* the top bar */ }
 
 body {
 	min-height: 100vh;
@@ -48,7 +48,7 @@ body {
 	mask-image: radial-gradient(ellipse 100% 70% at 50% 20%, #000 30%, transparent 100%);
 }
 
-.shell { max-width: 940px; margin: 0 auto; padding: 28px 24px 40px; }
+.shell { max-width: 940px; margin: 0 auto; padding: 0 24px 40px; }
 
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 8px; }
@@ -56,7 +56,21 @@ code, pre { font-family: var(--font-mono); }
 svg { flex: none; }
 
 /* ---------- top bar ---------- */
-.top { display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 0.78rem; }
+/* Stays at the top while the page scrolls, as on dlp.cyberdynenetwork.com. Solid: the page must not show through. */
+.top {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 60px;
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	background: var(--bg);
+	/* Paints the bar and its bottom line across the whole window, without adding sideways scroll. */
+	border-image: linear-gradient(var(--bg) calc(100% - 1px), color-mix(in srgb, var(--border) 70%, var(--bg)) 0) fill 0 / 0 / 0 100vmax;
+}
 .home { display: block; line-height: 0; }
 .mark { width: 26px; height: 26px; }
 .crumbs { display: flex; align-items: center; gap: 7px; color: var(--muted); min-width: 0; white-space: nowrap; }
@@ -215,7 +229,7 @@ td:first-child { white-space: nowrap; color: var(--text); }
 	.support { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-	.shell { padding: 20px 16px 28px; }
+	.shell { padding: 0 16px 28px; }
 	.crumbs a, .crumbs .sep:first-of-type { display: none; }
 	.hero { padding: 9vh 0 28px; }
 	.desc { font-size: 1.05rem; }
@@ -265,7 +279,7 @@ h1 { display: flex; align-items: center; gap: 18px; }
 .updated { margin: 14px 0 0; color: var(--faint); font: 0.75rem/1.4 var(--font-mono); letter-spacing: 0.06em; }
 
 .doc-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 40px; align-items: start; padding-top: 32px; }
-.toc { position: sticky; top: 20px; font: 0.78rem/1.4 var(--font-mono); }
+.toc { position: sticky; top: 80px; font: 0.78rem/1.4 var(--font-mono); }
 .toc p { margin: 0 0 10px; color: var(--faint); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.68rem; }
 .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border-left: 1px solid var(--border); }
 .toc a { display: block; padding: 5px 0 5px 14px; margin-left: -1px; border-left: 1px solid transparent; color: var(--muted); text-decoration: none; }
@@ -325,7 +339,7 @@ h1 { display: flex; align-items: center; gap: 18px; }
 }
 
 .skip { position: absolute; left: -9999px; }
-.skip:focus { left: 16px; top: 8px; z-index: 1; padding: 8px 14px; border-radius: 8px; background: var(--surface-hover); }
+.skip:focus { left: 16px; top: 8px; z-index: 11; padding: 8px 14px; border-radius: 8px; background: var(--surface-hover); }
 .foot .fine { flex-basis: 100%; }
 .foot-links { flex-wrap: wrap; }
 .shot img { width: 270px; }
