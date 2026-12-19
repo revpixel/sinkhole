@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Help
+    url: https://hole.cyberdynenetwork.com/help/
+    about: Connecting, passwords, pausing, blocklists, local DNS and troubleshooting.
+  - name: 🔒 Privacy
+    url: https://github.com/revpixel/sinkhole/blob/main/PRIVACY.md
+    about: What SINKHOLE stores, and what it talks to.
+  - name: ✉️ Security problem, or something private
+    url: https://hole.cyberdynenetwork.com/help/#contact
+    about: Please email instead of opening a public issue.
+  - name: 🧭 Project page
+    url: https://hole.cyberdynenetwork.com
+    about: SINKHOLE on Cyberdyne Network.

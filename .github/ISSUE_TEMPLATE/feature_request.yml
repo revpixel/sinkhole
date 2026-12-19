@@ -1,0 +1,53 @@
+name: ✨ Feature request
+description: Suggest something SINKHOLE could show, change or do better.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! SINKHOLE covers the **everyday things**, so you don't have to open a browser. It isn't meant to replace Pi-hole's own web page: DHCP, passwords, web server settings and backups stay there. It also talks only to your Pi-hole, so accounts, telemetry and cloud features are out.
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: What is it about?
+      options:
+        - Something new to show on the overview
+        - Something new to change on the Pi-hole
+        - Queries, domains, blocklists or local DNS
+        - Window, tray or startup
+        - Look and accessibility
+        - Help or documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The task, and what gets in the way today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Workarounds you use, links or mock-ups. Cover anything private in screenshots.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues for this request.
+          required: true

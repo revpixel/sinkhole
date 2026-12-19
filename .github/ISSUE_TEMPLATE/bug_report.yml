@@ -1,0 +1,116 @@
+name: 🐛 Bug report
+description: Connecting, a number, a change or the window doesn't work as expected.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem!
+
+        **Before you start:**
+        - Check [Troubleshooting](https://hole.cyberdynenetwork.com/help/#trouble). It covers connection problems, refused passwords and greyed-out buttons.
+        - SINKHOLE needs **Pi-hole version 6**. Version 5 and older aren't supported.
+        - Issues are public. **Never post a password**, and cover anything private in screenshots: the domains you visit, device names and addresses.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Connecting, passwords or the certificate
+        - Overview (numbers, charts, customizing)
+        - Pausing blocking
+        - Queries, or allowing and blocking domains
+        - Blocklists
+        - Local DNS names
+        - Window, tray, pinning or Start with Windows
+        - Installing or updating
+        - Help or documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Choose ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the exact words of any error message.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: SINKHOLE version
+      description: At the bottom of Settings.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did you get it?
+      options:
+        - Microsoft Store
+        - Built from this repository
+        - A fork or somewhere else
+    validations:
+      required: true
+
+  - type: input
+    id: pihole
+    attributes:
+      label: Pi-hole version
+      description: Under "Your Pi-hole" on the overview, or at the bottom of Pi-hole's own web page.
+      placeholder: "core v6.x, FTL v6.x, web v6.x"
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Run winver to see it. Say if your PC is ARM64.
+      placeholder: "Windows 11 25H2, x64"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: password
+    attributes:
+      label: Which kind of password do you use?
+      description: Only the kind, never the password itself. It decides what SINKHOLE is allowed to change.
+      options:
+        - App password
+        - Main password
+        - No password
+        - Not sure
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, with anything private covered, or anything else that might help.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues and this hasn't been reported yet.
+          required: true
+        - label: There are no passwords here, and anything private is covered.
+          required: true
