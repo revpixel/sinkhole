@@ -14,6 +14,7 @@ public sealed class SettingsViewModel : Observable
     private string _address;
     private string _password = "";
     private bool _noPassword;
+    private bool _allowChanges;
     private string _refresh;
     private string? _trusted;
     private string? _offered;
@@ -30,6 +31,7 @@ public sealed class SettingsViewModel : Observable
         _address = saved.Address ?? "";
         _refresh = saved.RefreshSeconds.ToString();
         _trusted = saved.TrustedCertificate;
+        _allowChanges = saved.AllowChanges;
         Test = new Command(() => _ = CheckAsync(thenSave: false), () => !Busy);
         Save = new Command(() => _ = CheckAsync(thenSave: true), () => !Busy);
         SaveAnyway = new Command(Store, () => !Busy);
@@ -76,6 +78,8 @@ public sealed class SettingsViewModel : Observable
 
     public string Refresh { get => _refresh; set => Set(ref _refresh, value); }
 
+    public bool AllowChanges { get => _allowChanges; set => Set(ref _allowChanges, value); }
+
     private PiholeAddress? Parsed => PiholeAddress.TryParse(_address, out var a) ? a : null;
     private bool SameOrigin => _savedAddress is not null && Parsed?.Origin == _savedAddress.Origin;
 
@@ -84,7 +88,7 @@ public sealed class SettingsViewModel : Observable
     public string PasswordHint => NoPassword ? "No password will be sent."
         : HasSavedPassword ? "A password is saved. Leave this blank to keep it."
         : _saved.ProtectedPassword is not null ? "This is a different address, so the saved password won't be used. Enter its password."
-        : "Use an app password if you can: you can cancel it later, and it works with two-factor sign-in. Leave blank if your Pi-hole has none.";
+        : "An app password is safest, and the only kind that works with two-factor sign-in. Your main password also lets you edit local DNS names. Leave blank if your Pi-hole has none.";
 
     public bool TrustsCertificate => _trusted is not null;
     private void SetTrusted(string? fingerprint) { _trusted = fingerprint; Changed(nameof(TrustsCertificate)); }
@@ -158,6 +162,7 @@ public sealed class SettingsViewModel : Observable
                 Address = address.ToString(),
                 RefreshSeconds = int.TryParse(Refresh, out var seconds) ? RefreshPlan.Clamp(seconds) : RefreshPlan.DefaultSeconds,
                 TrustedCertificate = _trusted,
+                AllowChanges = AllowChanges,
                 ProtectedPassword = password.Length > 0 ? _vault.Seal(password, address, _trusted) : null,
             });
         }

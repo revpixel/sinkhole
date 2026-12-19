@@ -46,6 +46,9 @@
                 <TextBlock Style="{StaticResource FieldLabel}" Text="REFRESH EVERY (SECONDS)" />
                 <TextBox Text="{Binding Refresh, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left" AutomationProperties.Name="Seconds between refreshes" />
 
+                <CheckBox Content="Let SINKHOLE make changes" IsChecked="{Binding AllowChanges}" Margin="0,18,0,0" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="Pause blocking, allow or block domains, and edit lists and local DNS. Without this, SINKHOLE only looks." />
+
                 <StackPanel Visibility="{Binding TrustsCertificate, Converter={StaticResource Shown}}" Margin="0,16,0,0">
                     <TextBlock Style="{StaticResource Hint}" Text="You trust this Pi-hole's own certificate. Any other untrusted one will be refused." />
                     <Button Content="Stop trusting it" Command="{Binding Forget}" HorizontalAlignment="Left" Margin="0,8,0,0" />

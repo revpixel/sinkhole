@@ -90,7 +90,9 @@ public partial class App : Application
         Add("Bring to front", () => _window?.Peek());
         Add("Refresh now", () => _shell.RefreshNow.Execute(null));
         menu.Items.Add(new Separator());
-        Add("Pin to desktop", () => _window?.SetPinned(!_shell.Pinned), _shell.Pinned);
+        // One or the other, or neither for an ordinary window.
+        Add("Stay on top", () => _window?.SetLayer(pinned: false, onTop: !_shell.OnTop), _shell.OnTop);
+        Add("Pin to desktop", () => _window?.SetLayer(pinned: !_shell.Pinned, onTop: false), _shell.Pinned);
         Add("Start with Windows", () => AutoStart.Enabled = !AutoStart.Enabled, AutoStart.Enabled, AutoStart.Available);
         menu.Items.Add(new Separator());
         Add("Quit", Quit);

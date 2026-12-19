@@ -22,6 +22,19 @@ public abstract class Observable : INotifyPropertyChanged
     }
 }
 
+/// <summary>A command for one row of a list.</summary>
+public sealed class Command<T>(Action<T> run, Func<T, bool>? can = null) : ICommand where T : class
+{
+    public event EventHandler? CanExecuteChanged
+    {
+        add => CommandManager.RequerySuggested += value;
+        remove => CommandManager.RequerySuggested -= value;
+    }
+
+    public bool CanExecute(object? parameter) => parameter is T row && (can?.Invoke(row) ?? true);
+    public void Execute(object? parameter) { if (parameter is T row) run(row); }
+}
+
 public sealed class Command(Action run, Func<bool>? can = null) : ICommand
 {
     public event EventHandler? CanExecuteChanged

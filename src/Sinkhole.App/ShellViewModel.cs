@@ -5,6 +5,8 @@ using Sinkhole.Core;
 
 namespace Sinkhole.App;
 
+public enum Tab { Overview, Queries, Domains, Lists, Dns }
+
 /// <summary>Owns the connection and decides when to refresh.</summary>
 public sealed class ShellViewModel : Observable
 {
@@ -21,11 +23,28 @@ public sealed class ShellViewModel : Observable
     private SettingsViewModel? _editing;
     private BlockingState _blocking;
     private DateTimeOffset? _updated;
+    private Access? _access;
+    private Tab _tab;
+    private string? _notice;
+    private bool _noticeGood;
+    private readonly DispatcherTimer _noticeTimer = new();
 
     public ShellViewModel(SettingsFile file, PasswordVault vault)
     {
         (_file, _vault, _settings) = (file, vault, file.Load());
         _timer.Tick += (_, _) => _ = RefreshAsync();
+        _noticeTimer.Tick += (_, _) => Say(null, true);
+        Control = new BlockingControl(this);
+        Queries = new QueriesPage(this);
+        Domains = new DomainsPage(this);
+        Lists = new ListsPage(this);
+        Dns = new DnsPage(this);
+        TurnOnChanges = new Command(() =>
+        {
+            Store(_settings with { AllowChanges = true });
+            if (_client is not null) _client.AllowChanges = true;
+            RightsChanged();
+        });
         RefreshNow = new Command(() => _ = RefreshAsync(), () => _client is not null && !_busy);
         OpenSettings = new Command(() => Editing = new SettingsViewModel(_settings, _vault, Apply, () => Editing = null));
     }
@@ -33,16 +52,77 @@ public sealed class ShellViewModel : Observable
     public Command RefreshNow { get; }
     public Command OpenSettings { get; }
 
+    public Command TurnOnChanges { get; }
+
+    public BlockingControl Control { get; }
+    public QueriesPage Queries { get; }
+    public DomainsPage Domains { get; }
+    public ListsPage Lists { get; }
+    public DnsPage Dns { get; }
+    private Page[] Pages => [Control, Queries, Domains, Lists, Dns];
+
+    public Tab Tab
+    {
+        get => _tab;
+        set
+        {
+            if (!Set(ref _tab, value)) return;
+            Changed(nameof(Page), nameof(ShowsOverview), nameof(ShowsPage), nameof(ShowsViewOnly), nameof(WaitingOverview));
+            _ = Page?.LoadAsync();
+        }
+    }
+    public Page? Page => _tab switch { Tab.Queries => Queries, Tab.Domains => Domains, Tab.Lists => Lists, Tab.Dns => Dns, _ => null };
+    public bool ShowsOverview => _tab == Tab.Overview;
+    public bool ShowsPage => _tab != Tab.Overview;
+
+    internal PiholeClient? Client => _client;
+
+    /// <summary>The user has allowed changes, and the Pi-hole is there to make them on.</summary>
+    public bool CanChange => _settings.AllowChanges && _client is not null && _access is not null;
+    /// <summary>The Pi-hole also lets this password change its settings.</summary>
+    public bool CanConfigure => CanChange && _access == Access.Full;
+    public bool IsAppPassword => _access == Access.AppPassword;
+    public bool ShowsViewOnly => !_settings.AllowChanges && ShowsPage && _client is not null;
+    /// <summary>Why a button is grey. Null when it isn't.</summary>
+    public string? ChangeHint => _settings.AllowChanges ? null : "Changes are turned off. Allow them in Settings.";
+    public string? ConfigureHint => ChangeHint ?? (IsAppPassword ? "An app password can't change this." : null);
+    private void RightsChanged()
+    {
+        Changed(nameof(CanChange), nameof(CanConfigure), nameof(IsAppPassword), nameof(ShowsViewOnly), nameof(ChangeHint), nameof(ConfigureHint));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    public string? Notice => _notice;
+    public bool HasNotice => _notice is not null;
+    public bool NoticeGood => _noticeGood;
+
+    /// <summary>Shows one line at the bottom for a while.</summary>
+    internal void Say(string? text, bool good)
+    {
+        _noticeTimer.Stop();
+        (_notice, _noticeGood) = (text, good);
+        Changed(nameof(Notice), nameof(HasNotice), nameof(NoticeGood));
+        if (text is null) return;
+        _noticeTimer.Interval = TimeSpan.FromSeconds(good ? 6 : 12);
+        _noticeTimer.Start();
+    }
+
+    internal void ShowBlocking(BlockingStatus status)
+    {
+        Blocking = status.State;
+        Control.Show(status);
+    }
+
     public void Start()
     {
         if (PiholeAddress.TryParse(_settings.Address, out _)) Connect();
         else OpenSettings.Execute(null);
     }
 
-    public DashboardViewModel? Dashboard { get => _dashboard; private set { Set(ref _dashboard, value); Changed(nameof(Waiting)); } }
+    public DashboardViewModel? Dashboard { get => _dashboard; private set { Set(ref _dashboard, value); Changed(nameof(WaitingOverview)); } }
     public SettingsViewModel? Editing { get => _editing; private set { Set(ref _editing, value); Changed(nameof(ShowsDashboard)); } }
     public bool ShowsDashboard => _editing is null;
-    public bool Waiting => _dashboard is null && _problem is null;
+    public bool WaitingOverview => _dashboard is null && _problem is null && ShowsOverview;
 
     public string? Problem => _problem?.Message;
     public bool HasProblem => _problem is not null;
@@ -65,12 +145,18 @@ public sealed class ShellViewModel : Observable
     }
 
     public bool Pinned => _settings.Pinned;
+    public bool OnTop => _settings.OnTop;
     public WindowPlace? Window => _settings.Window;
 
-    /// <summary>Losing the widget's position is never worth an error.</summary>
-    public void Remember(bool pinned, WindowPlace? window)
+    public void Remember(bool pinned, bool onTop, WindowPlace? window)
     {
-        _settings = _settings with { Pinned = pinned, Window = window };
+        Store(_settings with { Pinned = pinned, OnTop = onTop, Window = window });
+    }
+
+    /// <summary>For small choices. Not being able to save those is never worth an error.</summary>
+    private void Store(Settings settings)
+    {
+        _settings = settings;
         try { _file.Save(_settings); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
@@ -94,7 +180,7 @@ public sealed class ShellViewModel : Observable
     private void Apply(Settings changed)
     {
         // The window may have moved while the settings were open.
-        changed = changed with { Pinned = _settings.Pinned, Window = _settings.Window };
+        changed = changed with { Pinned = _settings.Pinned, OnTop = _settings.OnTop, Window = _settings.Window };
         _file.Save(changed);
         _settings = changed;
         Editing = null;
@@ -108,15 +194,20 @@ public sealed class ShellViewModel : Observable
         _client = null;
         if (old is not null) _ = old.DisposeAsync().AsTask();
 
-        (_failures, _updated, _busy) = (0, null, false);
+        (_failures, _updated, _busy, _access) = (0, null, false, null);
+        foreach (var page in Pages) page.Clear();
+        Say(null, true);
+        RightsChanged();
         Dashboard = null;
         Blocking = BlockingState.Unknown;
         Report(null);
         if (!PiholeAddress.TryParse(_settings.Address, out var address)) return;
         try
         {
-            _client = new PiholeClient(address, _vault.Open(_settings, address), _settings.TrustedCertificate);
+            _client = new PiholeClient(address, _vault.Open(_settings, address), _settings.TrustedCertificate) { AllowChanges = _settings.AllowChanges };
+            RightsChanged();
             _ = RefreshAsync();
+            _ = Page?.LoadAsync();
         }
         catch (PiholeException e) { Report(e); }
     }
@@ -144,7 +235,14 @@ public sealed class ShellViewModel : Observable
         {
             _updated = snapshot.TakenAt;
             Dashboard = new DashboardViewModel(snapshot);
-            Blocking = snapshot.Blocking;
+            ShowBlocking(snapshot.Blocking);
+            if (_access != snapshot.Access)
+            {
+                _access = snapshot.Access;
+                RightsChanged();
+            }
+            // The query log goes stale as fast as the numbers. The other pages only change when someone changes them.
+            if (_tab == Tab.Queries) _ = Queries.LoadAsync();
         }
         Report(failure);
         CommandManager.InvalidateRequerySuggested();
@@ -159,6 +257,6 @@ public sealed class ShellViewModel : Observable
     private void Report(PiholeException? problem)
     {
         _problem = problem;
-        Changed(nameof(Problem), nameof(HasProblem), nameof(ProblemTitle), nameof(BlockingText), nameof(Status), nameof(Waiting));
+        Changed(nameof(Problem), nameof(HasProblem), nameof(ProblemTitle), nameof(BlockingText), nameof(Status), nameof(WaitingOverview));
     }
 }

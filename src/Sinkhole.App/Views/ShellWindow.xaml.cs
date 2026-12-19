@@ -23,7 +23,7 @@ public partial class ShellWindow : Window
         _settled.Tick += (_, _) =>
         {
             _settled.Stop();
-            if (WindowState == WindowState.Normal) _shell.Remember(_shell.Pinned, Place);
+            if (WindowState == WindowState.Normal) _shell.Remember(_shell.Pinned, _shell.OnTop, Place);
         };
     }
 
@@ -33,6 +33,7 @@ public partial class ShellWindow : Window
         (Left, Top, Width, Height) = (place.Left, place.Top, place.Width, place.Height);
 
         ShowInTaskbar = !_shell.Pinned;
+        Topmost = _shell.OnTop;
         _pin = new DesktopPin(this);
         // Windows 11 rounds the corners; older versions ignore this.
         _ = Native.DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, Native.DWMWA_WINDOW_CORNER_PREFERENCE, Native.DWMWCP_ROUND, sizeof(int));
@@ -58,12 +59,15 @@ public partial class ShellWindow : Window
         base.OnClosing(e);
     }
 
-    internal void SetPinned(bool pinned)
+    internal void SetLayer(bool pinned, bool onTop)
     {
-        _shell.Remember(pinned, Place);
+        _shell.Remember(pinned, onTop, Place);
         ShowInTaskbar = !pinned;
         if (_pin is null) return;
+        // Unpin before going on top, and leave the top before pinning: a pinned window refuses to be raised.
+        if (pinned) Topmost = false;
         _pin.Pinned = pinned;
+        Topmost = onTop;
         if (!pinned) _pin.Peek();
     }
 

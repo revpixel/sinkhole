@@ -14,7 +14,12 @@ public sealed record Settings
     public string? TrustedCertificate { get; init; }
     public string? ProtectedPassword { get; init; }
 
+    /// <summary>Off until asked for: without it SINKHOLE only looks.</summary>
+    public bool AllowChanges { get; init; }
+
     public bool Pinned { get; init; } = true;
+    /// <summary>In front of every other window. Wins over <see cref="Pinned"/>.</summary>
+    public bool OnTop { get; init; }
     public WindowPlace? Window { get; init; }
 }
 
@@ -66,7 +71,11 @@ public sealed class SettingsFile(string path)
         try
         {
             var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path), Json) ?? new Settings();
-            return settings with { RefreshSeconds = RefreshPlan.Clamp(settings.RefreshSeconds) };
+            return settings with
+            {
+                RefreshSeconds = RefreshPlan.Clamp(settings.RefreshSeconds),
+                Pinned = settings.Pinned && !settings.OnTop,
+            };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {

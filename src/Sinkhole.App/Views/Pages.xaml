@@ -1,0 +1,263 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:app="clr-namespace:Sinkhole.App"
+                    xmlns:c="clr-namespace:Sinkhole.App.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Theme.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <BooleanToVisibilityConverter x:Key="Shown" />
+
+    <Style x:Key="Rows" TargetType="ItemsControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="AlternationCount" Value="2" />
+    </Style>
+    <Style x:Key="EmptyText" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+        <Setter Property="Margin" Value="0,12,0,4" />
+        <Style.Triggers>
+            <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style x:Key="RowRule" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="0,8" />
+    </Style>
+
+    <DataTemplate DataType="{x:Type app:QueriesPage}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <Border Style="{StaticResource Card}" Margin="16,0,16,16" VerticalAlignment="Top">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <Border DockPanel.Dock="Right" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="7" Background="{StaticResource Bg}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" Content="blocked" IsChecked="{Binding BlockedOnly}" AutomationProperties.Name="Only blocked queries" />
+                                <RadioButton Style="{StaticResource Segment}" Content="all" IsChecked="{Binding All}" AutomationProperties.Name="All queries" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Recent queries" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="SHOW ONLY DOMAINS WITH" />
+                    <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged, Delay=400}" AutomationProperties.Name="Show only domains with" Margin="0,0,0,10" />
+                    <TextBlock Style="{StaticResource EmptyText}" Text="{Binding Empty, TargetNullValue=''}" />
+                    <ItemsControl Style="{StaticResource Rows}" ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource RowRule}" Background="Transparent" ToolTip="{Binding Tip}">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource Mini}" Content="why?" Command="{Binding DataContext.Why, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding OffersWhy, Converter={StaticResource Shown}}" />
+                                            <Button Style="{StaticResource Mini}" Content="allow" Command="{Binding DataContext.Allow, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding OffersAllow, Converter={StaticResource Shown}}" />
+                                            <Button Style="{StaticResource Mini}" Content="block" Command="{Binding DataContext.Block, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding OffersBlock, Converter={StaticResource Shown}}" />
+                                        </StackPanel>
+                                        <Rectangle DockPanel.Dock="Left" Width="3" RadiusX="1.5" RadiusY="1.5" Margin="0,1,10,1">
+                                            <Rectangle.Style>
+                                                <Style TargetType="Rectangle">
+                                                    <Setter Property="Fill" Value="{StaticResource Series1}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="Fill" Value="{StaticResource Series2}" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Rectangle.Style>
+                                        </Rectangle>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Domain}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"><Run Text="{Binding Time, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Detail, Mode=OneWay}" /></TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type app:DomainsPage}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="16,0,16,16">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Is it blocked?" Margin="0,0,0,10" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="DOMAIN" />
+                        <TextBox Text="{Binding Domain, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Domain" />
+                        <WrapPanel Margin="0,10,0,0">
+                            <Button Style="{StaticResource Primary}" Content="Check" Command="{Binding Check}" IsDefault="True" Margin="0,0,8,0" />
+                            <Button Content="Allow" Command="{Binding Allow}" Margin="0,0,8,0" ToolTip="{Binding Shell.ChangeHint}" ToolTipService.ShowOnDisabled="True" />
+                            <Button Content="Block" Command="{Binding Block}" ToolTip="{Binding Shell.ChangeHint}" ToolTipService.ShowOnDisabled="True" />
+                        </WrapPanel>
+                        <Border Background="{StaticResource Raised}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,12,0,0"
+                                Visibility="{Binding HasVerdict, Converter={StaticResource Shown}}" AutomationProperties.LiveSetting="Polite">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Verdict}" FontWeight="Bold" TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding Reasons}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate><TextBlock Style="{StaticResource Label}" Text="{Binding}" TextWrapping="Wrap" Margin="0,5,0,0" /></DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Label}" Text="{Binding Count}" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Your rules" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource EmptyText}" Text="{Binding Empty, TargetNullValue=''}" />
+                        <ItemsControl Style="{StaticResource Rows}" ItemsSource="{Binding Rules}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource RowRule}">
+                                        <DockPanel>
+                                            <c:ConfirmButton DockPanel.Dock="Right" Style="{StaticResource Mini}" Content="remove" CommandParameter="{Binding}"
+                                                             Command="{Binding DataContext.Remove, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Tag}" Width="46" FontFamily="{StaticResource Mono}" FontSize="11" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsAllow}" Value="True"><Setter Property="Foreground" Value="{StaticResource Ok}" /></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Label}" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" Visibility="{Binding HasDetail, Converter={StaticResource Shown}}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type app:ListsPage}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="16,0,16,16">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right" Content="Update now" Command="{Binding Update}" ToolTip="{Binding Shell.ChangeHint}" ToolTipService.ShowOnDisabled="True" />
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Blocklists" />
+                        </DockPanel>
+                        <Border Background="{StaticResource Raised}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,10"
+                                Visibility="{Binding Updating, Converter={StaticResource Shown}}">
+                            <StackPanel>
+                                <TextBlock Text="Updating, this can take a few minutes" FontWeight="Bold" />
+                                <TextBlock Style="{StaticResource Label}" Text="{Binding Progress}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Style="{StaticResource EmptyText}" Text="{Binding Empty, TargetNullValue=''}" />
+                        <ItemsControl Style="{StaticResource Rows}" ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource RowRule}">
+                                        <DockPanel>
+                                            <c:ConfirmButton DockPanel.Dock="Right" Style="{StaticResource Mini}" Content="remove" CommandParameter="{Binding}"
+                                                             Command="{Binding DataContext.Remove, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Title}" VerticalAlignment="Center"
+                                                      IsEnabled="{Binding DataContext.Shell.CanChange, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Label}" Text="{Binding Address}" ToolTip="{Binding Address}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                                <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Label}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Failed}" Value="True"><Setter Property="Foreground" Value="{StaticResource Warn}" /></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Add a blocklist" Margin="0,0,0,10" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="WEB ADDRESS" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Add" Command="{Binding Add}" IsDefault="True" Height="36" Margin="8,0,0,0" ToolTip="{Binding Shell.ChangeHint}" ToolTipService.ShowOnDisabled="True" />
+                            <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Blocklist web address" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type app:DnsPage}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="16,0,16,16">
+                <Border Style="{StaticResource Card}" BorderBrush="{StaticResource LineStrong}" Margin="0,0,0,12" Visibility="{Binding Shell.IsAppPassword, Converter={StaticResource Shown}}">
+                    <StackPanel>
+                        <TextBlock Text="View only with an app password" FontWeight="Bold" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                   Text="Pi-hole doesn't let app passwords change its settings. To edit local names here, use your Pi-hole's main password in Settings, or turn on webserver.api.app_sudo on the Pi-hole. With two-factor sign-in, only the second way works." />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Add a local name" Margin="0,0,0,10" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="NAME" />
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Shell.CanConfigure}" AutomationProperties.Name="Local name" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="POINTS TO" />
+                                <TextBox Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Shell.CanConfigure}" AutomationProperties.Name="Points to" />
+                            </StackPanel>
+                            <Button Grid.Column="3" Content="Add" Command="{Binding Add}" IsDefault="True" Height="36" Margin="8,0,0,0" VerticalAlignment="Bottom"
+                                    ToolTip="{Binding Shell.ConfigureHint}" ToolTipService.ShowOnDisabled="True" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="For example nas.home and 192.168.1.10. It can also point to another name." />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Foreground="{StaticResource Warn}" Visibility="{Binding IsAlias, Converter={StaticResource Shown}}"
+                                   Text="That makes an alias (CNAME). Pi-hole restarts its DNS for those, so lookups stop for a moment." />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Local names" Margin="0,0,0,8" />
+                        <TextBlock Style="{StaticResource EmptyText}" Text="{Binding Empty, TargetNullValue=''}" />
+                        <ItemsControl Style="{StaticResource Rows}" ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource RowRule}">
+                                        <DockPanel>
+                                            <c:ConfirmButton DockPanel.Dock="Right" Style="{StaticResource Mini}" Content="remove" CommandParameter="{Binding}" ToolTip="{Binding DataContext.Shell.ConfigureHint, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                             Command="{Binding DataContext.Remove, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"><Run Text="{Binding Kind, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Target, Mode=OneWay}" /></TextBlock>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+</ResourceDictionary>

@@ -8,9 +8,10 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 namespace Sinkhole.MockPihole;
 
 /// <summary>A pretend Pi-hole v6 on this PC only, written from the API documentation. All names and numbers are made up.</summary>
-public sealed class MockPihole : IAsyncDisposable
+public sealed partial class MockPihole : IAsyncDisposable
 {
     private readonly WebApplication _app;
+    /// <summary>The open sessions, and whether each was opened with the app password.</summary>
     private readonly ConcurrentDictionary<string, bool> _sessions = new();
 
     public string Password { get; set; } = "";
@@ -64,6 +65,7 @@ public sealed class MockPihole : IAsyncDisposable
                 await Results.Json(Error("unauthorized", "Unauthorized"), statusCode: 401).ExecuteAsync(context);
                 return;
             }
+            NoteLastPart(context);
             await next();
         });
 
@@ -73,11 +75,12 @@ public sealed class MockPihole : IAsyncDisposable
         _app.MapPost("/api/auth", (Login login) =>
         {
             Interlocked.Increment(ref SignIns);
-            if (login.Password != Password) return Results.Json(Session(false, null, "password incorrect"), statusCode: 401);
-            if (TwoFactor) return Results.Json(Error("bad_request", "No 2FA token found in JSON payload"), statusCode: 400);
+            var isApp = AppPassword is not null && login.Password == AppPassword;
+            if (!isApp && login.Password != Password) return Results.Json(Session(false, null, "password incorrect"), statusCode: 401);
+            if (TwoFactor && !isApp) return Results.Json(Error("bad_request", "No 2FA token found in JSON payload"), statusCode: 400);
             var id = Convert.ToBase64String(RandomNumberGenerator.GetBytes(18));
-            _sessions[id] = true;
-            return Results.Json(Session(true, id, "correct password"));
+            _sessions[id] = isApp;
+            return Results.Json(Session(true, id, isApp ? "app-password correct" : "password correct"));
         });
         _app.MapDelete("/api/auth", (HttpContext c) =>
         {
@@ -112,8 +115,8 @@ public sealed class MockPihole : IAsyncDisposable
                 .OrderByDescending(c => c.count).Take(count),
             total_queries = 48213, blocked_queries = 11874,
         }));
-        _app.MapGet("/api/dns/blocking", () => Results.Json(new { blocking = "enabled", timer = (double?)null }));
         _app.MapGet("/api/info/version", () => Results.Json(new { version = new { core = new { local = new { branch = "master", version = "v6.1" } } } }));
+        MapManage();
     }
 
     private sealed record Login(string? Password);

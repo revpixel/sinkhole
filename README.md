@@ -11,21 +11,33 @@ For Pi-hole v6 and Windows 10/11. Not affiliated with Pi-hole.
 - Allowed and blocked queries over the last 24 hours
 - Top blocked domains, and top clients by blocked or by all queries
 - Activity per client over the last 24 hours
+- Recent queries, and why a domain is blocked
+
+## What it can change
+
+Only after you allow it (Settings > Let SINKHOLE make changes):
+
+- Pause blocking for 5 or 30 minutes, or until you resume it. The Pi-hole counts down itself, so closing the app doesn't matter.
+- Allow or block a domain, and remove rules
+- Switch blocklists on and off, add or remove them, and update them all
+- Add and remove local DNS names. Pi-hole only lets its **main password** do this, so with an app password that page is
+  view-only, unless `webserver.api.app_sudo` is on.
 
 Drag it by the header, resize it from any edge, and it remembers its place. The "⋯" button and the tray icon have the
-same menu: bring to front, refresh, pin to desktop, start with Windows, quit. If the Pi-hole can't be reached, the last
+same menu: bring to front, refresh, stay on top, pin to desktop, start with Windows, quit. If the Pi-hole can't be reached, the last
 numbers stay up, marked as old, and SINKHOLE retries more and more slowly.
 
 ## Connecting
 
 Enter the address (`pi.hole`, `192.168.1.2`) and a password. An **app password** (Pi-hole: Settings > Web interface /
-API) is best: it works with two-factor sign-in and you can cancel it on its own.
+API) is safest: it works with two-factor sign-in and you can cancel it on its own. The main password can also edit local
+DNS names.
 
 Pi-hole makes its own HTTPS certificate, which Windows doesn't know. SINKHOLE shows its fingerprint and asks once.
 
 ## Security
 
-- **Read-only.** Apart from signing in and out, it only sends requests that read statistics.
+- **Read-only until you allow changes.** Until then, apart from signing in and out, it only sends requests that read.
 - **HTTPS unless you type `http://`**, which shows a warning.
 - **One certificate, not "ignore errors".** Trusting a certificate means that exact one; any other untrusted one is refused.
 - **The password is encrypted** with Windows data protection for your account, and only opens for the same address and
@@ -46,7 +58,7 @@ dotnet run --project src/Sinkhole.App
 pwsh build/publish.ps1                                    # dist/Sinkhole.exe
 ```
 
-The mock's password is `test-password`. Add `-- --https` for https://127.0.0.1:8444 with a self-signed certificate. Set
+The mock's passwords are `test-password` and, as an app password, `test-app-password`. Add `-- --https` for https://127.0.0.1:8444 with a self-signed certificate. Set
 `SINKHOLE_DATA_DIR` to a spare folder to keep a development copy apart from your own.
 
 | Folder | What's in it |

@@ -9,10 +9,10 @@ using System.Text.Json;
 namespace Sinkhole.Core;
 
 /// <summary>
-/// Reads statistics through the Pi-hole v6 REST API (https://docs.pi-hole.net/api/). Apart from signing in and out
-/// it only sends GET requests, and only to the address it was made with.
+/// Talks to the Pi-hole v6 REST API (https://docs.pi-hole.net/api/), and only at the address it was made with. This part
+/// signs in and reads; whatever changes something is in PiholeClient.Manage.cs and needs <see cref="AllowChanges"/>.
 /// </summary>
-public sealed class PiholeClient : IAsyncDisposable
+public sealed partial class PiholeClient : IAsyncDisposable
 {
     private const int ListLength = 10;
     private const int LargestResponse = 4 * 1024 * 1024;
@@ -23,6 +23,8 @@ public sealed class PiholeClient : IAsyncDisposable
     private readonly string _password;
     private readonly string? _trustedCertificate;
     private readonly HttpClient _http;
+    /// <summary>The same connection, for the one answer that takes minutes.</summary>
+    private readonly HttpClient _slow;
     private readonly SemaphoreSlim _signIn = new(1, 1);
     private readonly CancellationTokenSource _closing = new();
     private Session? _session;
@@ -50,9 +52,10 @@ public sealed class PiholeClient : IAsyncDisposable
             Timeout = timeout ?? TimeSpan.FromSeconds(10),
             MaxResponseContentBufferSize = LargestResponse,
         };
+        _slow = new HttpClient(handler, disposeHandler: false) { BaseAddress = address.Root, Timeout = LongestUpdate };
     }
 
-    private sealed record Session(string? Id);
+    private sealed record Session(string? Id, bool IsApp);
 
     /// <summary>Signs in and returns the Pi-hole's version, or null when it doesn't say.</summary>
     public async Task<string?> CheckAsync(CancellationToken cancel = default)
@@ -64,8 +67,9 @@ public sealed class PiholeClient : IAsyncDisposable
     public async Task<Snapshot> ReadAsync(CancellationToken cancel = default)
     {
         // Sign in first, so the requests below share one of the Pi-hole's few session seats.
-        await SessionAsync(null, cancel);
+        var session = await SessionAsync(null, cancel);
 
+        var access = AccessAsync(session, cancel);
         var summary = GetAsync<SummaryReply>("stats/summary", cancel);
         var history = GetAsync<HistoryReply>("history", cancel);
         var activity = GetAsync<ClientHistoryReply>($"history/clients?N={ListLength}", cancel);
@@ -73,10 +77,18 @@ public sealed class PiholeClient : IAsyncDisposable
         var byBlocked = GetAsync<ClientsReply>($"stats/top_clients?blocked=true&count={ListLength}", cancel);
         var byQueries = GetAsync<ClientsReply>($"stats/top_clients?count={ListLength}", cancel);
         var blocking = GetAsync<BlockingReply>("dns/blocking", cancel);
-        await Task.WhenAll(summary, history, activity, domains, byBlocked, byQueries, blocking);
+        await Task.WhenAll(summary, history, activity, domains, byBlocked, byQueries, blocking, access);
 
         return Translate.Snapshot(await summary, await history, await activity, await domains,
-            await byBlocked, await byQueries, await blocking, DateTimeOffset.Now);
+            await byBlocked, await byQueries, await blocking, await access, DateTimeOffset.Now);
+    }
+
+    /// <summary>The Pi-hole keeps app passwords away from its settings, unless its owner has turned on app_sudo.</summary>
+    private async Task<Access> AccessAsync(Session session, CancellationToken cancel)
+    {
+        if (!session.IsApp) return Access.Full;
+        var reply = await GetAsync<AppSudoReply>("config/webserver/api/app_sudo", cancel);
+        return reply.Config?.Webserver?.Api?.AppSudo == true ? Access.Full : Access.AppPassword;
     }
 
     /// <summary>Signs out, which frees the session seat on the Pi-hole. Gives up quietly after two seconds.</summary>
@@ -104,27 +116,46 @@ public sealed class PiholeClient : IAsyncDisposable
                 // The session runs out by itself.
             }
         }
+        _slow.Dispose();
         _http.Dispose();
     }
 
     private async Task<T> GetAsync<T>(string path, CancellationToken cancel) where T : class
     {
+        using var response = await SignedAsync(HttpMethod.Get, path, null, false, cancel);
+        ThrowIfUnusable(response);
+        return await ParseAsync<T>(response, cancel);
+    }
+
+    /// <param name="streamed">Return as soon as the answer starts, and allow it to take long.</param>
+    private async Task<HttpResponseMessage> SignedAsync(HttpMethod method, string path, object? body, bool streamed, CancellationToken cancel)
+    {
+        async Task<HttpResponseMessage> Send(Session session)
+        {
+            var request = Request(method, path, session.Id);
+            if (body is not null)
+            {
+                request.Content = JsonContent.Create(body, options: Json);
+                await request.Content.LoadIntoBufferAsync(cancel);
+            }
+            return await SendAsync(request, cancel, streamed);
+        }
+
         var session = await SessionAsync(null, cancel);
-        var response = await SendAsync(Request(HttpMethod.Get, path, session.Id), cancel);
+        var response = await Send(session);
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
             // The session ran out, or the Pi-hole restarted. Sign in again, once.
             response.Dispose();
             session = await SessionAsync(session, cancel);
-            response = await SendAsync(Request(HttpMethod.Get, path, session.Id), cancel);
+            response = await Send(session);
         }
-        using (response)
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
-            if (response.StatusCode == HttpStatusCode.Unauthorized)
-                throw new PiholeException(Fault.WrongPassword, "The Pi-hole keeps ending the session. Check the password in Settings.");
-            ThrowIfUnusable(response);
-            return await ParseAsync<T>(response, cancel);
+            response.Dispose();
+            throw new PiholeException(Fault.WrongPassword, "The Pi-hole keeps ending the session. Check the password in Settings.");
         }
+        return response;
     }
 
     /// <param name="expired">The session that was just refused, so only the first caller to notice signs in again.</param>
@@ -164,7 +195,8 @@ public sealed class PiholeClient : IAsyncDisposable
         if (response.StatusCode is not (HttpStatusCode.Unauthorized or HttpStatusCode.BadRequest)) ThrowIfUnusable(response);
         var reply = await ParseAsync<AuthReply>(response, CancellationToken.None);
 
-        if (response.IsSuccessStatusCode && reply.Session is { Valid: true } session) return new Session(session.Sid);
+        if (response.IsSuccessStatusCode && reply.Session is { Valid: true } session) return new Session(session.Sid,
+            IsApp: session.Message?.Contains("app-password", StringComparison.OrdinalIgnoreCase) == true);
 
         if (reply.Session?.Totp == true || reply.Error?.Message?.Contains("2FA", StringComparison.OrdinalIgnoreCase) == true)
             throw new PiholeException(Fault.AppPasswordNeeded,
@@ -183,13 +215,15 @@ public sealed class PiholeClient : IAsyncDisposable
         return request;
     }
 
-    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel, bool streamed = false)
     {
         using (request)
         {
             try
             {
-                return await _http.SendAsync(request, cancel);
+                return streamed
+                    ? await _slow.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel)
+                    : await _http.SendAsync(request, cancel);
             }
             catch (TaskCanceledException e) when (e.InnerException is TimeoutException)
             {

@@ -76,7 +76,7 @@ public sealed class SettingsTests : IDisposable
         var file = new SettingsFile(path);
         Assert.Equal(new Settings(), file.Load());
 
-        var settings = new Settings { Address = "https://pi.hole", RefreshSeconds = 60, Pinned = false, Window = new(-1200, 10, 500, 700) };
+        var settings = new Settings { Address = "https://pi.hole", RefreshSeconds = 60, Pinned = false, OnTop = true, Window = new(-1200, 10, 500, 700) };
         file.Save(settings);
         Assert.Equal(settings, file.Load());
 

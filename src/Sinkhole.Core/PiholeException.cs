@@ -12,6 +12,8 @@ public enum Fault
     Busy,
     NotPihole,
     StoredPasswordUnreadable,
+    /// <summary>It answered, but won't make this change.</summary>
+    Refused,
 }
 
 /// <summary>A failure with a message that is safe to show: it never contains the password or session id.</summary>

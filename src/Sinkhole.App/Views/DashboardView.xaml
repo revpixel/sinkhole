@@ -10,6 +10,7 @@
         </Style>
     </UserControl.Style>
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Shown" />
         <DataTemplate x:Key="LegendItem">
             <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
                 <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="{Binding Brush}" Margin="0,0,6,0" VerticalAlignment="Center" />
@@ -35,6 +36,20 @@
                             <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{StaticResource Muted}" FontFamily="{StaticResource Mono}" FontSize="10.5" /></TextBlock>
                             <TextBlock Grid.Column="2" Text="{Binding Count}" FontFamily="{StaticResource Mono}" FontSize="12" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="3" Style="{StaticResource Label}" Text="{Binding Share}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <!-- Over the numbers, and only while the row is pointed at or tabbed to -->
+                            <Border Grid.Column="2" Grid.ColumnSpan="2" Background="{StaticResource CardFill}" HorizontalAlignment="Right" Margin="0,-5" Visibility="{Binding OffersAllow, Converter={StaticResource Shown}}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Opacity" Value="0" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Grid}}" Value="True"><Setter Property="Opacity" Value="1" /></DataTrigger>
+                                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Opacity" Value="1" /></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Button Style="{StaticResource Mini}" Content="allow" CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Name}"
+                                        Command="{Binding DataContext.Domains.AllowTop, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            </Border>
                             <c:Meter Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Height="4" Margin="0,4,0,0" Fraction="{Binding Fraction}"
                                      Fill="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                         </Grid>
@@ -66,6 +81,7 @@
             <Border Style="{StaticResource Card}">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <StackPanel Margin="0,0,22,0" VerticalAlignment="Center" Width="132">
                         <TextBlock Style="{StaticResource Label}" Text="SHARE BLOCKED" />
                         <TextBlock FontSize="38" FontWeight="Bold" Margin="0,-2,0,6" HorizontalAlignment="Left" Foreground="{StaticResource Brand}"><Run Text="{Binding Percent, Mode=OneWay}" /><Run Text="%" FontSize="20" /></TextBlock>
@@ -89,6 +105,19 @@
                             <TextBlock Style="{StaticResource TileNumber}" Text="{Binding Clients}" />
                         </StackPanel>
                     </UniformGrid>
+                    <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,12,0,0"
+                            DataContext="{Binding DataContext.Control, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <WrapPanel>
+                            <TextBlock Text="{Binding Text}" FontWeight="Bold" VerticalAlignment="Center" Margin="0,2,10,2" />
+                            <StackPanel Orientation="Horizontal" Margin="-6,2,0,2" Visibility="{Binding IsOn, Converter={StaticResource Shown}}">
+                                <TextBlock Style="{StaticResource Label}" Text="pause" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                <Button Style="{StaticResource Mini}" Content="5 min" Command="{Binding PauseShort}" AutomationProperties.Name="Pause blocking for 5 minutes" />
+                                <Button Style="{StaticResource Mini}" Content="30 min" Command="{Binding PauseLong}" AutomationProperties.Name="Pause blocking for 30 minutes" />
+                                <Button Style="{StaticResource Mini}" Content="until I resume" Command="{Binding PauseOpen}" AutomationProperties.Name="Turn blocking off until I resume it" />
+                            </StackPanel>
+                            <Button Style="{StaticResource Mini}" Content="resume now" Command="{Binding Resume}" Margin="0,2" Visibility="{Binding IsOff, Converter={StaticResource Shown}}" />
+                        </WrapPanel>
+                    </Border>
                 </Grid>
             </Border>
 

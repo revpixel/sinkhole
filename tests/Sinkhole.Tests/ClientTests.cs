@@ -24,7 +24,7 @@ public sealed class ClientTests
         await client.ReadAsync();
 
         Assert.Equal(new Totals(48213, 11874, 24.63, 214836, 17), s.Totals);
-        Assert.Equal(BlockingState.On, s.Blocking);
+        Assert.Equal(BlockingState.On, s.Blocking.State);
         Assert.Equal(144, s.Traffic.Count);
         Assert.Equal(10, s.BlockedDomains.Count);
         Assert.Equal("living-room-tv", s.ClientsByQueries[0].Name);

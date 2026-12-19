@@ -5,7 +5,7 @@ using Sinkhole.Core;
 
 namespace Sinkhole.App;
 
-public sealed record RankedRow(int Place, string Name, string? Detail, string Count, string Share, double Fraction)
+public sealed record RankedRow(int Place, string Name, string? Detail, string Count, string Share, double Fraction, bool OffersAllow)
 {
     public string Tip => Detail is null ? $"{Name}\n{Count} queries ({Share})" : $"{Name} ({Detail})\n{Count} queries ({Share})";
 }
@@ -31,7 +31,7 @@ public sealed class DashboardViewModel : Observable
             [.. data.Activity.Series.Select((s, i) => new ChartSeries(s.Name, Paint(s.IsRest ? "SeriesRest" : $"Series{i + 1}"), s.Counts))]);
         TrafficLegend = Legend(Traffic);
         ActivityLegend = Legend(Activity);
-        Domains = Rows(data.BlockedDomains, data.Totals.Blocked);
+        Domains = Rows(data.BlockedDomains, data.Totals.Blocked, offersAllow: true);
     }
 
     public string Percent => _data.Totals.BlockedPercent.ToString("0.0");
@@ -63,10 +63,10 @@ public sealed class DashboardViewModel : Observable
     private static List<LegendRow> Legend(ChartData chart) =>
         [.. chart.Series.Select(s => new LegendRow(s.Name, s.Brush, s.Values.Sum().ToString("N0")))];
 
-    private static List<RankedRow> Rows(IReadOnlyList<Ranked> entries, long total)
+    private static List<RankedRow> Rows(IReadOnlyList<Ranked> entries, long total, bool offersAllow = false)
     {
         var most = entries.Count > 0 ? entries[0].Count : 1;
         return [.. entries.Select((e, i) => new RankedRow(i + 1, e.Name, e.Detail, e.Count.ToString("N0"),
-            total > 0 ? ((double)e.Count / total).ToString("P1") : "", (double)e.Count / most))];
+            total > 0 ? ((double)e.Count / total).ToString("P1") : "", (double)e.Count / most, offersAllow))];
     }
 }
