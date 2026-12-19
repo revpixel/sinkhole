@@ -87,7 +87,8 @@ public partial class App : Application
             item.Click += (_, _) => run();
             menu.Items.Add(item);
         }
-        Add("Bring to front", () => _window?.Peek());
+        // In the window's own menu this would be pointless.
+        if (button is null) Add("Bring to front", () => _window?.Peek());
         Add("Refresh now", () => _shell.RefreshNow.Execute(null));
         menu.Items.Add(new Separator());
         // One or the other, or neither for an ordinary window.

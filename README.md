@@ -24,7 +24,7 @@ Only after you allow it (Settings > Let SINKHOLE make changes):
   view-only, unless `webserver.api.app_sudo` is on.
 
 The X hides it to the tray, or quits if you turn off Close to tray in Settings. Drag it by the title bar or header, resize it from any edge, and it remembers its place. The "⋯" button and the tray icon have the
-same menu: bring to front, refresh, stay on top, pin to desktop, start with Windows, quit. If the Pi-hole can't be reached, the last
+same menu: refresh, stay on top, pin to desktop, start with Windows, quit. The tray's can also bring the window to the front. If the Pi-hole can't be reached, the last
 numbers stay up, marked as old, and SINKHOLE retries more and more slowly.
 
 Auto refresh can be off, or anything from 5 seconds to 5 minutes (Settings). In between, SINKHOLE checks every 5 seconds
