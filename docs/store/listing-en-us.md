@@ -107,5 +107,3 @@ SINKHOLE shows data from a Pi-hole v6 server on the user's own network, so witho
 3. In SINKHOLE, enter the address `http://127.0.0.1:8099` and the password `test-password`, then choose Connect.
 
 "Start with Windows" in the ⋯ menu is off until the user turns it on.
-
-(The steps need the repository to be public. If it isn't yet, attach or host the mock some other way first.)

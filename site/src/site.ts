@@ -7,7 +7,7 @@ import { marked } from "marked";
 export const STORE_URL: string | null = null;
 
 /** The public repository. null leaves its links out: set it once the repository is public. */
-export const SOURCE_URL: string | null = null;
+export const SOURCE_URL: string | null = "https://github.com/revpixel/sinkhole";
 
 /** Where people reach the publisher, for support and privacy questions. */
 export const CONTACT_EMAIL = "support@cyberdynenetwork.com";
