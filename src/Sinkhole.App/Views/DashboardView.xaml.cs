@@ -13,10 +13,17 @@ public partial class DashboardView : UserControl
         SizeChanged += (_, e) =>
         {
             var wide = e.NewSize.Width >= TwoColumns;
-            SecondColumn.Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-            Grid.SetColumn(ClientsCard, wide ? 1 : 0);
-            Grid.SetRow(ClientsCard, wide ? 0 : 1);
-            ClientsCard.Margin = new Thickness(wide ? 12 : 0, 12, 0, 0);
+            Pair(SecondColumn, ClientsCard, wide);
+            Pair(SecondRingColumn, UpstreamsCard, wide);
         };
+    }
+
+    /// <summary>Puts the second card of a pair beside the first, or under it.</summary>
+    private static void Pair(ColumnDefinition column, FrameworkElement card, bool wide)
+    {
+        column.Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        Grid.SetColumn(card, wide ? 1 : 0);
+        Grid.SetRow(card, wide ? 0 : 1);
+        card.Margin = new Thickness(wide ? 12 : 0, 12, 0, 0);
     }
 }

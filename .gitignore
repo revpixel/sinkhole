@@ -8,3 +8,6 @@ TestResults/
 .env
 *.pfx
 dist/
+
+# Private working notes, until the public docs exist
+/FEATURES.md

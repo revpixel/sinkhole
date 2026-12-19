@@ -37,7 +37,7 @@
                             <TextBlock Grid.Column="2" Text="{Binding Count}" FontFamily="{StaticResource Mono}" FontSize="12" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="3" Style="{StaticResource Label}" Text="{Binding Share}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                             <!-- Over the numbers, and only while the row is pointed at or tabbed to -->
-                            <Border Grid.Column="2" Grid.ColumnSpan="2" Background="{StaticResource CardFill}" HorizontalAlignment="Right" Margin="0,-5" Visibility="{Binding OffersAllow, Converter={StaticResource Shown}}">
+                            <Border Grid.Column="2" Grid.ColumnSpan="2" Background="{StaticResource CardFill}" HorizontalAlignment="Stretch" Margin="0,-5" Visibility="{Binding HasOffer, Converter={StaticResource Shown}}">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Opacity" Value="0" />
@@ -47,8 +47,8 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <Button Style="{StaticResource Mini}" Content="allow" CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Name}"
-                                        Command="{Binding DataContext.Domains.AllowTop, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                <Button Style="{StaticResource Mini}" HorizontalAlignment="Right" Content="{Binding Offer}" CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Name}"
+                                        Command="{Binding DataContext.Domains.TopRule, RelativeSource={RelativeSource AncestorType=Window}}" />
                             </Border>
                             <c:Meter Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Height="4" Margin="0,4,0,0" Fraction="{Binding Fraction}"
                                      Fill="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
@@ -63,6 +63,29 @@
                             <ControlTemplate TargetType="ItemsControl">
                                 <TextBlock Style="{StaticResource Label}" Text="nothing yet" Margin="0,10,0,4" />
                             </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Shares" TargetType="ItemsControl">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ItemTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <DockPanel Margin="0,2" Background="Transparent" ToolTip="{Binding Tip}">
+                            <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="{Binding Brush}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Label}" Text="{Binding Share}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="HasItems" Value="False">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ItemsControl"><TextBlock Style="{StaticResource Label}" Text="nothing yet" /></ControlTemplate>
                         </Setter.Value>
                     </Setter>
                 </Trigger>
@@ -88,18 +111,24 @@
                         <c:Meter Height="6" Fraction="{Binding PercentFraction}" Fill="{StaticResource Series2}" />
                     </StackPanel>
                     <UniformGrid Grid.Column="1" Columns="2" Rows="2" VerticalAlignment="Center">
-                        <StackPanel Margin="0,6">
-                            <TextBlock Style="{StaticResource Label}" Text="QUERIES" />
-                            <TextBlock Style="{StaticResource TileNumber}" Text="{Binding Queries}" />
-                        </StackPanel>
-                        <StackPanel Margin="0,6">
-                            <TextBlock Style="{StaticResource Label}" Text="BLOCKED" />
-                            <TextBlock Style="{StaticResource TileNumber}" Text="{Binding Blocked}" />
-                        </StackPanel>
-                        <StackPanel Margin="0,6">
-                            <TextBlock Style="{StaticResource Label}" Text="ON BLOCKLISTS" />
-                            <TextBlock Style="{StaticResource TileNumber}" Text="{Binding Listed}" />
-                        </StackPanel>
+                        <Button Style="{StaticResource Tile}" Command="{Binding DataContext.OpenAllQueries, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="See all recent queries" AutomationProperties.Name="See all recent queries">
+                            <StackPanel Margin="0,6">
+                                <TextBlock Style="{StaticResource Label}" Text="QUERIES" />
+                                <TextBlock Style="{StaticResource TileNumber}" Text="{Binding Queries}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Tile}" Command="{Binding DataContext.OpenBlockedQueries, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="See recent blocked queries" AutomationProperties.Name="See recent blocked queries">
+                            <StackPanel Margin="0,6">
+                                <TextBlock Style="{StaticResource Label}" Text="BLOCKED" />
+                                <TextBlock Style="{StaticResource TileNumber}" Text="{Binding Blocked}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Tile}" Command="{Binding DataContext.OpenLists, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="Manage your blocklists" AutomationProperties.Name="Manage your blocklists">
+                            <StackPanel Margin="0,6">
+                                <TextBlock Style="{StaticResource Label}" Text="ON BLOCKLISTS" />
+                                <TextBlock Style="{StaticResource TileNumber}" Text="{Binding Listed}" />
+                            </StackPanel>
+                        </Button>
                         <StackPanel Margin="0,6">
                             <TextBlock Style="{StaticResource Label}" Text="ACTIVE CLIENTS" />
                             <TextBlock Style="{StaticResource TileNumber}" Text="{Binding Clients}" />
@@ -135,8 +164,16 @@
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource CardTitle}" Text="Top blocked domains" Height="24" />
-                        <ItemsControl Style="{StaticResource Rows}" ItemsSource="{Binding Domains}" Tag="{StaticResource Series2}" />
+                        <DockPanel Height="24">
+                            <Border DockPanel.Dock="Right" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="7" Background="{StaticResource Bg}" Margin="0,-2">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="TopDomains" Content="blocked" IsChecked="{Binding ShowBlocked}" AutomationProperties.Name="Top blocked domains" />
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="TopDomains" Content="allowed" IsChecked="{Binding ShowAllowed}" AutomationProperties.Name="Top allowed domains" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Top domains" />
+                        </DockPanel>
+                        <ItemsControl Style="{StaticResource Rows}" ItemsSource="{Binding Domains}" Tag="{Binding DomainsColor}" />
                     </StackPanel>
                 </Border>
                 <Border x:Name="ClientsCard" Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0">
@@ -160,6 +197,45 @@
                     <TextBlock Style="{StaticResource CardTitle}"><Run Text="Client activity" /><Run Text="  last 24 hours" FontWeight="Normal" FontSize="12" Foreground="{StaticResource Muted}" /></TextBlock>
                     <ItemsControl ItemsSource="{Binding ActivityLegend}" ItemTemplate="{StaticResource LegendItem}" ItemsPanel="{StaticResource Wrap}" Focusable="False" Margin="0,6,0,4" />
                     <c:TimeChart Height="170" Data="{Binding Activity}" AutomationProperties.Name="Queries per client over the last 24 hours" />
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition x:Name="SecondRingColumn" Width="0" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Query types" Height="24" />
+                        <DockPanel>
+                            <c:Donut DockPanel.Dock="Left" Width="116" Height="116" Margin="0,8,18,4" VerticalAlignment="Top" Slices="{Binding TypeSlices}" AutomationProperties.Name="Queries by type" />
+                            <ItemsControl Style="{StaticResource Shares}" ItemsSource="{Binding TypeRows}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="UpstreamsCard" Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Upstream servers" Height="24" />
+                        <DockPanel>
+                            <c:Donut DockPanel.Dock="Left" Width="116" Height="116" Margin="0,8,18,4" VerticalAlignment="Top" Slices="{Binding UpstreamSlices}" AutomationProperties.Name="Where answers came from" />
+                            <ItemsControl Style="{StaticResource Shares}" ItemsSource="{Binding UpstreamRows}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="{Binding HasServer, Converter={StaticResource Shown}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Your Pi-hole" />
+                    <ItemsControl ItemsSource="{Binding Server}" ItemsPanel="{StaticResource Wrap}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,10,26,0" Background="Transparent" ToolTip="{Binding Tip}">
+                                    <TextBlock Style="{StaticResource Label}" Text="{Binding Label}" />
+                                    <TextBlock Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="13" MaxWidth="300" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </Border>
         </StackPanel>

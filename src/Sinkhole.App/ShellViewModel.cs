@@ -48,6 +48,9 @@ public sealed class ShellViewModel : Observable
             if (_client is not null) _client.AllowChanges = true;
             RightsChanged();
         });
+        OpenAllQueries = new Command(() => { Queries.BlockedOnly = false; Tab = Tab.Queries; });
+        OpenBlockedQueries = new Command(() => { Queries.BlockedOnly = true; Tab = Tab.Queries; });
+        OpenLists = new Command(() => Tab = Tab.Lists);
         RefreshNow = new Command(() => _ = RefreshAsync(), () => _client is not null && !_busy);
         OpenSettings = new Command(() => Editing = new SettingsViewModel(_settings, _vault, Apply, () => Editing = null));
     }
@@ -56,6 +59,9 @@ public sealed class ShellViewModel : Observable
     public Command OpenSettings { get; }
 
     public Command TurnOnChanges { get; }
+    public Command OpenAllQueries { get; }
+    public Command OpenBlockedQueries { get; }
+    public Command OpenLists { get; }
 
     public BlockingControl Control { get; }
     public QueriesPage Queries { get; }

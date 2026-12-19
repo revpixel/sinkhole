@@ -74,13 +74,23 @@ public sealed partial class PiholeClient : IAsyncDisposable
         var history = GetAsync<HistoryReply>("history", cancel);
         var activity = GetAsync<ClientHistoryReply>($"history/clients?N={ListLength}", cancel);
         var domains = GetAsync<DomainsReply>($"stats/top_domains?blocked=true&count={ListLength}", cancel);
+        var allowed = GetAsync<DomainsReply>($"stats/top_domains?count={ListLength}", cancel);
+        var upstreams = ExtraAsync<UpstreamsReply>("stats/upstreams", cancel);
+        var padd = ExtraAsync<PaddReply>("padd", cancel);
         var byBlocked = GetAsync<ClientsReply>($"stats/top_clients?blocked=true&count={ListLength}", cancel);
         var byQueries = GetAsync<ClientsReply>($"stats/top_clients?count={ListLength}", cancel);
         var blocking = GetAsync<BlockingReply>("dns/blocking", cancel);
-        await Task.WhenAll(summary, history, activity, domains, byBlocked, byQueries, blocking, access);
+        await Task.WhenAll(summary, history, activity, domains, allowed, upstreams, padd, byBlocked, byQueries, blocking, access);
 
-        return Translate.Snapshot(await summary, await history, await activity, await domains,
+        return Translate.Snapshot(await summary, await history, await activity, await domains, await allowed, await upstreams, await padd,
             await byBlocked, await byQueries, await blocking, await access, DateTimeOffset.Now);
+    }
+
+    /// <summary>For what the dashboard can do without: null if the Pi-hole doesn't answer it.</summary>
+    private async Task<T?> ExtraAsync<T>(string path, CancellationToken cancel) where T : class
+    {
+        try { return await GetAsync<T>(path, cancel); }
+        catch (PiholeException) { return null; }
     }
 
     /// <summary>The Pi-hole keeps app passwords away from its settings, unless its owner has turned on app_sudo.</summary>

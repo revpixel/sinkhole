@@ -19,6 +19,9 @@ public sealed partial class MockPihole : IAsyncDisposable
     /// <summary>When set, every request gets this reply.</summary>
     public Func<HttpContext, Task>? Override { get; set; }
 
+    /// <summary>Paths an older Pi-hole wouldn't know.</summary>
+    public string[] Missing { get; set; } = [];
+
     public string Url { get; private set; } = "";
     public X509Certificate2? Certificate { get; private init; }
     public int SignIns;
@@ -58,6 +61,11 @@ public sealed partial class MockPihole : IAsyncDisposable
         _app.Use(async (context, next) =>
         {
             Requests.Add($"{context.Request.Method} {context.Request.Path}{context.Request.QueryString}");
+            if (Missing.Contains(context.Request.Path.Value))
+            {
+                await Results.Json(Error("not_found", "Not found"), statusCode: 404).ExecuteAsync(context);
+                return;
+            }
             if (Override is { } reply) { await reply(context); return; }
             var isAuth = context.Request.Path == "/api/auth";
             if (!isAuth && Password.Length > 0 && !_sessions.ContainsKey(context.Request.Headers["X-FTL-SID"].ToString()))
@@ -90,7 +98,8 @@ public sealed partial class MockPihole : IAsyncDisposable
 
         _app.MapGet("/api/stats/summary", () => Results.Json(new
         {
-            queries = new { total = 48213, blocked = 11874, percent_blocked = 24.63, unique_domains = 3120, forwarded = 21440, cached = 14899 },
+            queries = new { total = 48213, blocked = 11874, percent_blocked = 24.63, unique_domains = 3120, forwarded = 21440, cached = 14899, frequency = 1.4,
+                types = new Dictionary<string, int> { ["A"] = 27410, ["AAAA"] = 10320, ["ANY"] = 0, ["SRV"] = 210, ["SOA"] = 96, ["PTR"] = 1480, ["TXT"] = 61, ["NAPTR"] = 12, ["HTTPS"] = 8590, ["SVCB"] = 34, ["OTHER"] = 0 } },
             clients = new { active = 17, total = 24 },
             gravity = new { domains_being_blocked = 214836, last_update = 1765432100 },
         }));
@@ -104,9 +113,9 @@ public sealed partial class MockPihole : IAsyncDisposable
             clients = Clients.ToDictionary(c => c.Ip, c => new { name = c.Name, total = c.Count }),
             history = Slots().Select(s => new { timestamp = s.Time, data = Clients.Select((c, i) => (c.Ip, Count: (int)(Load(s.Index, i) * c.Count / 6000.0))).ToDictionary(x => x.Ip, x => x.Count) }),
         }));
-        _app.MapGet("/api/stats/top_domains", (bool blocked, int count) => Results.Json(new
+        _app.MapGet("/api/stats/top_domains", (int count, bool blocked = false) => Results.Json(new
         {
-            domains = Domains.Take(count).Select((d, i) => new { domain = d, count = (int)(1930 / (1 + i * 0.42)) }),
+            domains = (blocked ? Domains : Permitted).Take(count).Select((d, i) => new { domain = d, count = (int)((blocked ? 1930 : 5120) / (1 + i * 0.42)) }),
             total_queries = 48213, blocked_queries = 11874,
         }));
         _app.MapGet("/api/stats/top_clients", (int count, bool blocked = false) => Results.Json(new
@@ -115,6 +124,23 @@ public sealed partial class MockPihole : IAsyncDisposable
                 .OrderByDescending(c => c.count).Take(count),
             total_queries = 48213, blocked_queries = 11874,
         }));
+        _app.MapGet("/api/stats/upstreams", () => Results.Json(new
+        {
+            upstreams = new object[]
+            {
+                Upstream("blocklist", "blocklist", -1, 11874, 0), Upstream("cache", "cache", -1, 14899, 0),
+                Upstream("192.0.2.1", "one.dns-provider.example", 53, 12110, 0.0124), Upstream("192.0.2.2", "one.dns-provider.example", 53, 6230, 0.0187),
+                Upstream("198.51.100.7", "a-rather-long-resolver-name.other-provider.example", 53, 2860, 0.0312), Upstream("2001:db8::53", "", 53, 240, 0),
+                Upstream("203.0.113.9", "unused.example", 53, 0, 0),
+            },
+            total_queries = 48213, forwarded_queries = 21440,
+        }));
+        _app.MapGet("/api/padd", () => Results.Json(new Dictionary<string, object?>
+        {
+            ["node_name"] = "mock-pihole", ["queries"] = new { query_frequency = 1.42 },
+            ["system"] = new { uptime = 1_036_800, memory = new { ram = new Dictionary<string, double> { ["%used"] = 5.21 } }, cpu = new { load = new { raw = new[] { 0.11, 0.08, 0.08 } } } },
+            ["version"] = new { core = new { local = new { version = "v6.6" } }, ftl = new { local = new { version = "v6.9" } }, web = new { local = new { version = "v6.6.1" } } },
+        }));
         _app.MapGet("/api/info/version", () => Results.Json(new { version = new { core = new { local = new { branch = "master", version = "v6.1" } } } }));
         MapManage();
     }
@@ -122,6 +148,8 @@ public sealed partial class MockPihole : IAsyncDisposable
     private sealed record Login(string? Password);
     private sealed record Client(string Ip, string? Name, int Count);
 
+    private static object Upstream(string ip, string name, int port, int count, double response) =>
+        new { ip, name, port, count, statistics = new { response, variance = 0.0 } };
     private static object Error(string key, string message) => new { error = new { key, message, hint = (string?)null }, took = 0.001 };
     private object Session(bool valid, string? sid, string message) =>
         new { session = new { valid, totp = TwoFactor, sid, csrf = sid, validity = valid ? 1800 : -1, message }, took = 0.001 };
@@ -146,6 +174,12 @@ public sealed partial class MockPihole : IAsyncDisposable
         new("10.0.0.40", "games-console", 5208), new("10.0.0.34", "phone-two", 4120), new("10.0.0.51", "thermostat", 2755),
         new("10.0.0.60", null, 1930), new("10.0.0.15", "a-laptop-with-quite-a-long-host-name.home.arpa", 1475), new("10.0.0.70", "printer", 640),
         new("10.0.0.71", "doorbell", 512), new("0.0.0.0", "other clients", 998),
+    ];
+
+    private static readonly string[] Permitted =
+    [
+        "updates.computer-maker.example", "www.search-engine.example", "api.music-service.example", "time.example", "cdn.streaming.example",
+        "mail.example", "photos.example", "weather.example", "maps.example", "chat.example",
     ];
 
     private static readonly string[] Domains =

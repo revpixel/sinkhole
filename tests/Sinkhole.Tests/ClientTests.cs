@@ -27,6 +27,7 @@ public sealed class ClientTests
         Assert.Equal(BlockingState.On, s.Blocking.State);
         Assert.Equal(144, s.Traffic.Count);
         Assert.Equal(10, s.BlockedDomains.Count);
+        Assert.Equal("updates.computer-maker.example", s.AllowedDomains[0].Name);
         Assert.Equal("living-room-tv", s.ClientsByQueries[0].Name);
         Assert.Equal("10.0.0.21", s.ClientsByQueries[0].Detail);
         Assert.Contains(s.ClientsByQueries, c => c is { Name: "10.0.0.60", Detail: null });
@@ -34,6 +35,38 @@ public sealed class ClientTests
 
         await client.DisposeAsync();
         Assert.Equal(0, mock.OpenSessions);
+    }
+
+    [Fact]
+    public async Task Shows_types_upstreams_and_server_status()
+    {
+        await using var mock = await Mock.StartAsync();
+        await using var client = Client(mock.Url);
+        var s = await client.ReadAsync();
+
+        Assert.Equal(["A", "AAAA", "HTTPS", "PTR"], s.QueryTypes.Take(4).Select(t => t.Name));
+        Assert.DoesNotContain(s.QueryTypes, t => t.Count == 0);
+
+        Assert.Equal([AnsweredBy.Blocklist, AnsweredBy.Cache], s.Upstreams.Take(2).Select(u => u.By));
+        Assert.Equal(new Upstream(AnsweredBy.Server, "one.dns-provider.example", "192.0.2.1#53", 12110, TimeSpan.FromMilliseconds(12.4)), s.Upstreams[2]);
+        Assert.Equal("2001:db8::53#53", s.Upstreams[^1].Name);
+        Assert.Null(s.Upstreams[^1].Response);
+
+        Assert.Equal(("mock-pihole", 1.42, 5.21, "v6.6", "v6.9", "v6.6.1"),
+            (s.Server!.Host, s.Server.QueriesPerSecond, s.Server.MemoryPercent, s.Server.Core, s.Server.Ftl, s.Server.Web));
+        Assert.Equal([0.11, 0.08, 0.08], s.Server.Load);
+    }
+
+    [Fact]
+    public async Task Does_without_the_extras_when_the_Pihole_has_none()
+    {
+        await using var mock = await Mock.StartAsync();
+        mock.Missing = ["/api/padd", "/api/stats/upstreams"];
+        await using var client = Client(mock.Url);
+        var s = await client.ReadAsync();
+        Assert.Null(s.Server);
+        Assert.Empty(s.Upstreams);
+        Assert.Equal(48213, s.Totals.Queries);
     }
 
     [Fact]

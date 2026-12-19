@@ -176,7 +176,7 @@ public sealed class DomainsPage : Page
         Check = new Command(() => { if (Typed() is { } d) LookUp(d); }, () => Shell.Client is not null);
         Allow = When(() => { if (Typed() is { } d) _ = SetRule(d, allow: true); });
         Block = When(() => { if (Typed() is { } d) _ = SetRule(d, allow: false); });
-        AllowTop = When<RankedRow>(r => _ = SetRule(r.Name, allow: true), r => DomainName.Read(r.Name) == r.Name);
+        TopRule = When<RankedRow>(r => _ = SetRule(r.Name, allow: r.Offer == "allow"), r => r.HasOffer && DomainName.Read(r.Name) == r.Name);
         Remove = When<RuleRow>(r => _ = Change(async c =>
         {
             await c.RemoveRuleAsync(r.Rule);
@@ -188,7 +188,7 @@ public sealed class DomainsPage : Page
     public Command Check { get; }
     public Command Allow { get; }
     public Command Block { get; }
-    public Command<RankedRow> AllowTop { get; }
+    public Command<RankedRow> TopRule { get; }
     public Command<RuleRow> Remove { get; }
 
     public string Domain { get => _domain; set { if (Set(ref _domain, value)) Verdict = null; } }

@@ -12,9 +12,27 @@ internal sealed record AuthReply(AuthReply.SessionPart? Session, AuthReply.Error
 
 internal sealed record SummaryReply(SummaryReply.QueryPart? Queries, SummaryReply.ClientPart? Clients, SummaryReply.GravityPart? Gravity)
 {
-    internal sealed record QueryPart(long? Total, long? Blocked, double? PercentBlocked);
+    internal sealed record QueryPart(long? Total, long? Blocked, double? PercentBlocked, Dictionary<string, long>? Types);
     internal sealed record ClientPart(long Active);
     internal sealed record GravityPart(long DomainsBeingBlocked);
+}
+
+internal sealed record UpstreamsReply(List<UpstreamsReply.Entry>? Upstreams)
+{
+    internal sealed record Entry(string? Ip, string? Name, int Port, long Count, Times? Statistics);
+    /// <param name="Response">In seconds.</param>
+    internal sealed record Times(double? Response);
+}
+
+/// <summary>Made for Pi-hole's little status screens: much of what they show, in one request.</summary>
+internal sealed record PaddReply(string? NodeName, PaddReply.QueryPart? Queries, PaddReply.SystemPart? System, VersionReply.Parts? Version)
+{
+    internal sealed record QueryPart(double? QueryFrequency);
+    internal sealed record SystemPart(double? Uptime, MemoryPart? Memory, CpuPart? Cpu);
+    internal sealed record MemoryPart(RamPart? Ram);
+    internal sealed record RamPart([property: System.Text.Json.Serialization.JsonPropertyName("%used")] double? Used);
+    internal sealed record CpuPart(LoadPart? Load);
+    internal sealed record LoadPart(List<double>? Raw);
 }
 
 internal sealed record HistoryReply(List<HistoryReply.Slot>? History)
@@ -78,7 +96,7 @@ internal sealed record SearchReply(SearchReply.Found? Search)
 
 internal sealed record VersionReply(VersionReply.Parts? Version)
 {
-    internal sealed record Parts(Part? Core, Part? Ftl);
+    internal sealed record Parts(Part? Core, Part? Ftl, Part? Web);
     internal sealed record Part(Build? Local);
     internal sealed record Build(string? Version);
 }

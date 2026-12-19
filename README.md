@@ -9,8 +9,10 @@ For Pi-hole v6 and Windows 10/11. Not affiliated with Pi-hole.
 
 - Queries, blocked queries, share blocked, domains on your blocklists, active clients, and whether blocking is on
 - Allowed and blocked queries over the last 24 hours
-- Top blocked domains, and top clients by blocked or by all queries
+- Top blocked and allowed domains, and top clients by blocked or by all queries
 - Activity per client over the last 24 hours
+- Query types, and which upstream servers answered
+- How the Pi-hole itself is doing: queries a second, load, memory, uptime and versions
 - Recent queries, and why a domain is blocked
 
 ## What it can change

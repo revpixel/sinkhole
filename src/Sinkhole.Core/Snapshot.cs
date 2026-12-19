@@ -6,13 +6,28 @@ public sealed record Snapshot(
     BlockingStatus Blocking,
     IReadOnlyList<TrafficSlot> Traffic,
     IReadOnlyList<Ranked> BlockedDomains,
+    IReadOnlyList<Ranked> AllowedDomains,
     IReadOnlyList<Ranked> ClientsByBlocked,
     IReadOnlyList<Ranked> ClientsByQueries,
     ClientActivity Activity,
+    IReadOnlyList<Ranked> QueryTypes,
+    IReadOnlyList<Upstream> Upstreams,
+    ServerStatus? Server,
     Access Access,
     DateTimeOffset TakenAt);
 
 public sealed record Totals(long Queries, long Blocked, double BlockedPercent, long ListedDomains, long ActiveClients);
+
+public enum AnsweredBy { Blocklist, Cache, Server }
+
+/// <summary>Where answers came from.</summary>
+/// <param name="Address">Such as 1.1.1.1#53. Null for the Pi-hole itself.</param>
+/// <param name="Response">How long it takes on average.</param>
+public sealed record Upstream(AnsweredBy By, string Name, string? Address, long Count, TimeSpan? Response);
+
+/// <summary>How the Pi-hole itself is doing. Null for whatever it doesn't say.</summary>
+public sealed record ServerStatus(string? Host, double? QueriesPerSecond, IReadOnlyList<double> Load, double? MemoryPercent, TimeSpan? Uptime,
+    string? Core, string? Ftl, string? Web);
 
 public enum BlockingState { Unknown, On, Off }
 

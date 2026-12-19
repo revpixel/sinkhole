@@ -15,16 +15,41 @@ internal static class Translate
     private const int MostSlots = 2000;
 
     public static Snapshot Snapshot(SummaryReply summary, HistoryReply history, ClientHistoryReply activity, DomainsReply domains,
+        DomainsReply allowed, UpstreamsReply? upstreams, PaddReply? padd,
         ClientsReply byBlocked, ClientsReply byQueries, BlockingReply blocking, Access access, DateTimeOffset now) => new(
             Totals(summary),
             BlockingStatus(blocking, now),
             Traffic(history),
-            Rank((domains.Domains ?? []).Select(d => new Ranked(Clean(d.Domain), null, d.Count))),
+            Domains(domains),
+            Domains(allowed),
             Rank(Clients(byBlocked)),
             Rank(Clients(byQueries)),
             Activity(activity),
+            [.. (summary.Queries?.Types ?? []).Where(t => t.Value > 0).OrderByDescending(t => t.Value).Select(t => new Ranked(Clean(t.Key), null, t.Value))],
+            Upstreams(upstreams),
+            padd is null ? null : Server(padd),
             access,
             now);
+
+    private static List<Ranked> Domains(DomainsReply reply) => Rank((reply.Domains ?? []).Select(d => new Ranked(Clean(d.Domain), null, d.Count)));
+
+    private static List<Upstream> Upstreams(UpstreamsReply? reply) => [.. (reply?.Upstreams ?? []).Where(u => u.Count > 0).Select(u =>
+    {
+        var (ip, name) = (Clean(u.Ip), Clean(u.Name));
+        if (u.Port < 0 && ip is "blocklist" or "cache")
+            return new Upstream(ip == "cache" ? AnsweredBy.Cache : AnsweredBy.Blocklist, ip, null, u.Count, null);
+        var address = u.Port > 0 ? $"{ip}#{u.Port}" : ip;
+        return new Upstream(AnsweredBy.Server, name.Length > 0 ? name : address, address, u.Count,
+            u.Statistics?.Response is > 0 and < 3600 ? TimeSpan.FromSeconds(u.Statistics.Response.Value) : null);
+    }).OrderBy(u => u.By).ThenByDescending(u => u.Count)];
+
+    private static ServerStatus Server(PaddReply reply)
+    {
+        static string? Word(string? text) => Clean(text) is { Length: > 0 } clean ? clean : null;
+        return new ServerStatus(Word(reply.NodeName), reply.Queries?.QueryFrequency, reply.System?.Cpu?.Load?.Raw ?? [], reply.System?.Memory?.Ram?.Used,
+            reply.System?.Uptime is > 0 and < 1e10 ? TimeSpan.FromSeconds(reply.System.Uptime.Value) : null,
+            Word(reply.Version?.Core?.Local?.Version), Word(reply.Version?.Ftl?.Local?.Version), Word(reply.Version?.Web?.Local?.Version));
+    }
 
     public static BlockingStatus BlockingStatus(BlockingReply reply, DateTimeOffset now) =>
         new(Blocking(reply), reply.Timer is > 0 and < 1e8 ? now.AddSeconds(reply.Timer.Value) : null);
