@@ -41,6 +41,9 @@ public sealed partial class PiholeClient
         return Translate.DnsRecords(hosts.Config?.Dns?.Hosts, aliases.Config?.Dns?.CnameRecords);
     }
 
+    public async Task<BlockingStatus> BlockingAsync(CancellationToken cancel = default) =>
+        Translate.BlockingStatus(await GetAsync<BlockingReply>("dns/blocking", cancel), DateTimeOffset.Now);
+
     /// <param name="duration">After this long the Pi-hole switches back by itself. Null for until someone does.</param>
     public async Task<BlockingStatus> SetBlockingAsync(bool on, TimeSpan? duration)
     {

@@ -27,6 +27,9 @@ Drag it by the header, resize it from any edge, and it remembers its place. The 
 same menu: bring to front, refresh, stay on top, pin to desktop, start with Windows, quit. If the Pi-hole can't be reached, the last
 numbers stay up, marked as old, and SINKHOLE retries more and more slowly.
 
+Auto refresh can be off, or anything from 5 seconds to 5 minutes (Settings). In between, SINKHOLE checks every 5 seconds
+whether blocking is on, so a pause from elsewhere shows up quickly.
+
 ## Connecting
 
 Enter the address (`pi.hole`, `192.168.1.2`) and a password. An **app password** (Pi-hole: Settings > Web interface /

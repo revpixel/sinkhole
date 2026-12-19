@@ -80,8 +80,10 @@ public sealed class SettingsTests : IDisposable
         file.Save(settings);
         Assert.Equal(settings, file.Load());
 
-        File.WriteAllText(path, "{ \"RefreshSeconds\": 0 }");
+        File.WriteAllText(path, "{ \"RefreshSeconds\": 1 }");
         Assert.Equal(RefreshPlan.MinSeconds, file.Load().RefreshSeconds);
+        File.WriteAllText(path, "{ \"RefreshSeconds\": 0 }");
+        Assert.Equal(RefreshPlan.Off, file.Load().RefreshSeconds);
         File.WriteAllText(path, "{ broken");
         Assert.Equal(new Settings(), file.Load());
     }
@@ -91,6 +93,8 @@ public sealed class SettingsTests : IDisposable
     {
         var down = new PiholeException(Fault.Unreachable, "");
         Assert.Equal(TimeSpan.FromSeconds(30), RefreshPlan.Next(30, 0, null));
+        Assert.Null(RefreshPlan.Next(RefreshPlan.Off, 0, null));
+        Assert.Null(RefreshPlan.Next(RefreshPlan.Off, 1, down));
         Assert.Equal(TimeSpan.FromSeconds(60), RefreshPlan.Next(30, 1, down));
         Assert.Equal(TimeSpan.FromSeconds(120), RefreshPlan.Next(30, 2, down));
         Assert.Equal(RefreshPlan.LongestWait, RefreshPlan.Next(30, 500, down));

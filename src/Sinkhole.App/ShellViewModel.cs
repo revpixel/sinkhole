@@ -13,6 +13,7 @@ public sealed class ShellViewModel : Observable
     private readonly SettingsFile _file;
     private readonly PasswordVault _vault;
     private readonly DispatcherTimer _timer = new();
+    private readonly DispatcherTimer _blockingTimer = new() { Interval = RefreshPlan.BlockingCheck };
     private Settings _settings;
     private PiholeClient? _client;
     private int _failures;
@@ -33,6 +34,8 @@ public sealed class ShellViewModel : Observable
     {
         (_file, _vault, _settings) = (file, vault, file.Load());
         _timer.Tick += (_, _) => _ = RefreshAsync();
+        _blockingTimer.Tick += (_, _) => _ = CheckBlockingAsync();
+        _blockingTimer.Start();
         _noticeTimer.Tick += (_, _) => Say(null, true);
         Control = new BlockingControl(this);
         Queries = new QueriesPage(this);
@@ -171,6 +174,7 @@ public sealed class ShellViewModel : Observable
 
     public async Task CloseAsync()
     {
+        _blockingTimer.Stop();
         _timer.Stop();
         var client = _client;
         _client = null;
@@ -252,6 +256,20 @@ public sealed class ShellViewModel : Observable
             _timer.Interval = wait;
             _timer.Start();
         }
+    }
+
+    /// <summary>Catches blocking being switched from elsewhere without waiting for the next refresh.</summary>
+    private async Task CheckBlockingAsync()
+    {
+        if (_client is not { } client || _busy || _paused || _problem is not null || _dashboard is null || Control.Busy
+            || _settings.RefreshSeconds == RefreshPlan.Off) return;
+        try
+        {
+            var status = await client.BlockingAsync();
+            if (ReferenceEquals(client, _client) && !Control.Busy) ShowBlocking(status);
+        }
+        // The next full refresh says what is wrong, if it still is.
+        catch (Exception e) when (e is PiholeException or OperationCanceledException or ObjectDisposedException) { }
     }
 
     private void Report(PiholeException? problem)

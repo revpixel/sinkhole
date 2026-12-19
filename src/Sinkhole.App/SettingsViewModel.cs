@@ -5,6 +5,12 @@ using Sinkhole.Core;
 
 namespace Sinkhole.App;
 
+public sealed record RefreshChoice(int Seconds)
+{
+    public bool Chosen { get; set; }
+    public string Text => Seconds switch { RefreshPlan.Off => "off", < 60 => $"{Seconds} s", _ when Seconds % 60 == 0 => $"{Seconds / 60} min", _ => $"{Seconds} s" };
+}
+
 public sealed class SettingsViewModel : Observable
 {
     private readonly Settings _saved;
@@ -15,7 +21,6 @@ public sealed class SettingsViewModel : Observable
     private string _password = "";
     private bool _noPassword;
     private bool _allowChanges;
-    private string _refresh;
     private string? _trusted;
     private string? _offered;
     private string? _message;
@@ -29,7 +34,9 @@ public sealed class SettingsViewModel : Observable
         PiholeAddress.TryParse(saved.Address, out _savedAddress);
         FirstRun = _savedAddress is null;
         _address = saved.Address ?? "";
-        _refresh = saved.RefreshSeconds.ToString();
+        // An interval that was typed into an earlier version stays available.
+        RefreshChoices = [.. new[] { RefreshPlan.Off, 5, 10, 30, 60, 300, saved.RefreshSeconds }.Distinct().Order()
+            .Select(s => new RefreshChoice(s) { Chosen = s == saved.RefreshSeconds })];
         _trusted = saved.TrustedCertificate;
         _allowChanges = saved.AllowChanges;
         Test = new Command(() => _ = CheckAsync(thenSave: false), () => !Busy);
@@ -76,7 +83,7 @@ public sealed class SettingsViewModel : Observable
         set { if (Set(ref _noPassword, value)) { Edited(); Changed(nameof(PasswordHint)); } }
     }
 
-    public string Refresh { get => _refresh; set => Set(ref _refresh, value); }
+    public IReadOnlyList<RefreshChoice> RefreshChoices { get; }
 
     public bool AllowChanges { get => _allowChanges; set => Set(ref _allowChanges, value); }
 
@@ -160,7 +167,7 @@ public sealed class SettingsViewModel : Observable
             _save(_saved with
             {
                 Address = address.ToString(),
-                RefreshSeconds = int.TryParse(Refresh, out var seconds) ? RefreshPlan.Clamp(seconds) : RefreshPlan.DefaultSeconds,
+                RefreshSeconds = RefreshChoices.FirstOrDefault(c => c.Chosen)?.Seconds ?? RefreshPlan.DefaultSeconds,
                 TrustedCertificate = _trusted,
                 AllowChanges = AllowChanges,
                 ProtectedPassword = password.Length > 0 ? _vault.Seal(password, address, _trusted) : null,
