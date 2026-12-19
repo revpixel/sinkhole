@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 8 140 144" fill="none">
+	<!-- The site's hexagon mark, drawn as a technical insignia. One frame panel never got put back. -->
+	<defs>
+		<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="36" y1="31" x2="124" y2="129">
+			<stop stop-color="#38bdf8"/>
+			<stop offset="1" stop-color="#a78bfa"/>
+		</linearGradient>
+	</defs>
+	<path d="M137.16 53.6L137.16 106.4M131.44 116.3L85.72 142.7M74.28 142.7L28.56 116.3M22.84 106.4L22.84 53.6M28.56 43.7L74.28 17.3" stroke="#4f5c8c" stroke-width="1.5"/>
+	<path d="M69.71 140.06L72.21 135.73M65.14 137.42L66.64 134.82M60.57 134.78L62.07 132.18M55.99 132.14L57.49 129.54M51.42 129.5L53.92 125.17M46.85 126.86L48.35 124.26M42.28 124.22L43.78 121.62M37.7 121.58L39.2 118.98M33.13 118.94L35.63 114.61" stroke="#4f5c8c"/>
+	<path d="M85.72 17.3L88.2 13M131.44 43.7L133.92 39.4" stroke="#a78bfa" stroke-opacity=".6" stroke-dasharray="1.5 1.5"/>
+	<path d="M89.72 10.37L135.44 36.77" stroke="#a78bfa" stroke-width="2"/>
+	<path d="M80 38.5L115.94 59.25L115.94 100.75L80 121.5L44.06 100.75L44.06 59.25z" stroke="#2f3a62"/>
+	<g stroke="url(#g)">
+		<path d="M80 30L123.3 55L123.3 105L80 130L36.7 105L36.7 55z" stroke-width="5" stroke-linejoin="round"/>
+		<path d="M80 72.5L80 53M86.5 83.75L103.38 93.5M73.5 83.75L56.62 93.5" stroke-width="4.5"/>
+		<g stroke-width="2.5"><circle cx="80" cy="49" r="4"/><circle cx="106.85" cy="95.5" r="4"/><circle cx="53.15" cy="95.5" r="4"/></g>
+	</g>
+	<circle cx="80" cy="80" r="9.5" fill="url(#g)"/>
+	<circle cx="80" cy="80" r="3.5" fill="#070a14"/>
+</svg>

@@ -306,7 +306,17 @@ h1 { display: flex; align-items: center; gap: 18px; }
 .faq dt { margin-top: 16px; color: var(--text); font-weight: 600; font-size: 0.95rem; }
 .faq dd { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
 
-.notfound { padding: 18vh 0 20px; }
+/* 404, the same on every Cyberdyne site. The stamp hides a link to Root-Cause, so it stays plain text. */
+.notfound { display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 18vh 0 20px; }
+.notfound h1 span { display: inline-block; padding-bottom: 0.14em; margin-bottom: -0.14em; } /* room for the g */
+.notfound .insignia { flex: none; width: auto; height: 220px; }
+.notfound .stamp { margin: 34px 0 0; color: #8d86ad; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
+.notfound .stamp a { text-decoration: none; }
+.notfound .stamp a:hover { color: var(--text); }
+@media (max-width: 720px) {
+	.notfound { flex-direction: column-reverse; align-items: flex-start; gap: 32px; padding-top: 10vh; }
+	.notfound .insignia { height: 120px; }
+}
 
 @media (max-width: 820px) {
 	.doc-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
