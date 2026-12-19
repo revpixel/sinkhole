@@ -20,6 +20,8 @@ public sealed record Settings
     public bool Pinned { get; init; } = true;
     /// <summary>In front of every other window. Wins over <see cref="Pinned"/>.</summary>
     public bool OnTop { get; init; }
+    /// <summary>Closing the window leaves SINKHOLE in the notification area. Otherwise it quits.</summary>
+    public bool CloseToTray { get; init; } = true;
     public WindowPlace? Window { get; init; }
 }
 

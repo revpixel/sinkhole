@@ -57,6 +57,9 @@
                 <CheckBox Content="Let SINKHOLE make changes" IsChecked="{Binding AllowChanges}" Margin="0,18,0,0" />
                 <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="Pause blocking, allow or block domains, and edit lists and local DNS. Without this, SINKHOLE only looks." />
 
+                <CheckBox Content="Close to tray" IsChecked="{Binding CloseToTray}" Margin="0,18,0,0" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="The X hides the window, and SINKHOLE keeps running by the clock. Turn this off to make the X quit." />
+
                 <StackPanel Visibility="{Binding TrustsCertificate, Converter={StaticResource Shown}}" Margin="0,16,0,0">
                     <TextBlock Style="{StaticResource Hint}" Text="You trust this Pi-hole's own certificate. Any other untrusted one will be refused." />
                     <Button Content="Stop trusting it" Command="{Binding Forget}" HorizontalAlignment="Left" Margin="0,8,0,0" />

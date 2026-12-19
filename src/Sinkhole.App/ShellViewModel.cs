@@ -149,6 +149,7 @@ public sealed class ShellViewModel : Observable
 
     public bool Pinned => _settings.Pinned;
     public bool OnTop => _settings.OnTop;
+    public bool CloseToTray => _settings.CloseToTray;
     public WindowPlace? Window => _settings.Window;
 
     public void Remember(bool pinned, bool onTop, WindowPlace? window)

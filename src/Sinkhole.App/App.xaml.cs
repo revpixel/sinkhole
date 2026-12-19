@@ -58,7 +58,7 @@ public partial class App : Application
 
     private void OpenWindow()
     {
-        _window = new ShellWindow(_shell, ShowMenu);
+        _window = new ShellWindow(_shell, ShowMenu, Quit);
         _window.Closed += async (_, _) =>
         {
             _window = null;

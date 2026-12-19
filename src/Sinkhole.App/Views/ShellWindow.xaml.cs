@@ -12,12 +12,13 @@ public partial class ShellWindow : Window
 {
     private readonly ShellViewModel _shell;
     private readonly Action<UIElement> _showMenu;
+    private readonly Action _quit;
     private readonly DispatcherTimer _settled = new() { Interval = TimeSpan.FromMilliseconds(600) };
     private DesktopPin? _pin;
 
-    internal ShellWindow(ShellViewModel shell, Action<UIElement> showMenu)
+    internal ShellWindow(ShellViewModel shell, Action<UIElement> showMenu, Action quit)
     {
-        (_shell, _showMenu) = (shell, showMenu);
+        (_shell, _showMenu, _quit) = (shell, showMenu, quit);
         DataContext = shell;
         InitializeComponent();
         _settled.Tick += (_, _) =>
@@ -50,12 +51,17 @@ public partial class ShellWindow : Window
 
     internal void Peek() => _pin?.Peek();
 
-    /// <summary>Set when the app quits. Until then, closing the window only hides it; the tray icon brings it back.</summary>
+    /// <summary>Set when the app quits. Until then, closing the window hides it or quits, as the user chose.</summary>
     internal bool Quitting { get; set; }
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (!Quitting) { e.Cancel = true; Hide(); }
+        if (!Quitting)
+        {
+            e.Cancel = true;
+            // Quitting closes the window itself, which can't be done from inside its own closing.
+            if (_shell.CloseToTray) Hide(); else Dispatcher.BeginInvoke(_quit);
+        }
         base.OnClosing(e);
     }
 

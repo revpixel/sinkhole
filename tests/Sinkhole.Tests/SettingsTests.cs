@@ -76,11 +76,12 @@ public sealed class SettingsTests : IDisposable
         var file = new SettingsFile(path);
         Assert.Equal(new Settings(), file.Load());
 
-        var settings = new Settings { Address = "https://pi.hole", RefreshSeconds = 60, Pinned = false, OnTop = true, Window = new(-1200, 10, 500, 700) };
+        var settings = new Settings { Address = "https://pi.hole", RefreshSeconds = 60, Pinned = false, OnTop = true, CloseToTray = false, Window = new(-1200, 10, 500, 700) };
         file.Save(settings);
         Assert.Equal(settings, file.Load());
 
         File.WriteAllText(path, "{ \"RefreshSeconds\": 1 }");
+        Assert.True(file.Load().CloseToTray); // also for settings saved before this existed
         Assert.Equal(RefreshPlan.MinSeconds, file.Load().RefreshSeconds);
         File.WriteAllText(path, "{ \"RefreshSeconds\": 0 }");
         Assert.Equal(RefreshPlan.Off, file.Load().RefreshSeconds);

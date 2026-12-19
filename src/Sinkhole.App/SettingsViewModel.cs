@@ -21,6 +21,7 @@ public sealed class SettingsViewModel : Observable
     private string _password = "";
     private bool _noPassword;
     private bool _allowChanges;
+    private bool _closeToTray;
     private string? _trusted;
     private string? _offered;
     private string? _message;
@@ -39,6 +40,7 @@ public sealed class SettingsViewModel : Observable
             .Select(s => new RefreshChoice(s) { Chosen = s == saved.RefreshSeconds })];
         _trusted = saved.TrustedCertificate;
         _allowChanges = saved.AllowChanges;
+        _closeToTray = saved.CloseToTray;
         Test = new Command(() => _ = CheckAsync(thenSave: false), () => !Busy);
         Save = new Command(() => _ = CheckAsync(thenSave: true), () => !Busy);
         SaveAnyway = new Command(Store, () => !Busy);
@@ -86,6 +88,7 @@ public sealed class SettingsViewModel : Observable
     public IReadOnlyList<RefreshChoice> RefreshChoices { get; }
 
     public bool AllowChanges { get => _allowChanges; set => Set(ref _allowChanges, value); }
+    public bool CloseToTray { get => _closeToTray; set => Set(ref _closeToTray, value); }
 
     private PiholeAddress? Parsed => PiholeAddress.TryParse(_address, out var a) ? a : null;
     private bool SameOrigin => _savedAddress is not null && Parsed?.Origin == _savedAddress.Origin;
@@ -170,6 +173,7 @@ public sealed class SettingsViewModel : Observable
                 RefreshSeconds = RefreshChoices.FirstOrDefault(c => c.Chosen)?.Seconds ?? RefreshPlan.DefaultSeconds,
                 TrustedCertificate = _trusted,
                 AllowChanges = AllowChanges,
+                CloseToTray = CloseToTray,
                 ProtectedPassword = password.Length > 0 ? _vault.Seal(password, address, _trusted) : null,
             });
         }
