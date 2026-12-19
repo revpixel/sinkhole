@@ -42,6 +42,8 @@ public sealed class ShellViewModel : Observable
         Domains = new DomainsPage(this);
         Lists = new ListsPage(this);
         Dns = new DnsPage(this);
+        Layout = new LayoutEditor(_settings.Dashboard, layout => Store(_settings with { Dashboard = layout }));
+        Customize = new Command(() => { Tab = Tab.Overview; Layout.Active = true; }, () => _dashboard is not null && ShowsDashboard);
         TurnOnChanges = new Command(() =>
         {
             Store(_settings with { AllowChanges = true });
@@ -52,13 +54,19 @@ public sealed class ShellViewModel : Observable
         OpenBlockedQueries = new Command(() => { Queries.BlockedOnly = true; Tab = Tab.Queries; });
         OpenLists = new Command(() => Tab = Tab.Lists);
         RefreshNow = new Command(() => _ = RefreshAsync(), () => _client is not null && !_busy);
-        OpenSettings = new Command(() => Editing = new SettingsViewModel(_settings, _vault, Apply, () => Editing = null));
+        OpenSettings = new Command(() =>
+        {
+            Layout.Active = false;
+            Editing = new SettingsViewModel(_settings, _vault, Apply, () => Editing = null);
+        });
     }
 
     public Command RefreshNow { get; }
     public Command OpenSettings { get; }
 
     public Command TurnOnChanges { get; }
+    public Command Customize { get; }
+    public LayoutEditor Layout { get; }
     public Command OpenAllQueries { get; }
     public Command OpenBlockedQueries { get; }
     public Command OpenLists { get; }
@@ -76,6 +84,7 @@ public sealed class ShellViewModel : Observable
         set
         {
             if (!Set(ref _tab, value)) return;
+            Layout.Active = false;
             Changed(nameof(Page), nameof(ShowsOverview), nameof(ShowsPage), nameof(ShowsViewOnly), nameof(WaitingOverview));
             _ = Page?.LoadAsync();
         }
@@ -191,7 +200,7 @@ public sealed class ShellViewModel : Observable
     private void Apply(Settings changed)
     {
         // The window may have moved while the settings were open.
-        changed = changed with { Pinned = _settings.Pinned, OnTop = _settings.OnTop, Window = _settings.Window };
+        changed = changed with { Pinned = _settings.Pinned, OnTop = _settings.OnTop, Window = _settings.Window, Dashboard = _settings.Dashboard };
         _file.Save(changed);
         _settings = changed;
         Editing = null;

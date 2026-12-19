@@ -22,6 +22,7 @@ public sealed record Settings
     public bool OnTop { get; init; }
     /// <summary>Closing the window leaves SINKHOLE in the notification area. Otherwise it quits.</summary>
     public bool CloseToTray { get; init; } = true;
+    public DashboardLayout Dashboard { get; init; } = DashboardLayout.Default;
     public WindowPlace? Window { get; init; }
 }
 

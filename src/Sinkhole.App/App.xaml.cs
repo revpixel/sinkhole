@@ -90,6 +90,7 @@ public partial class App : Application
         // In the window's own menu this would be pointless.
         if (button is null) Add("Bring to front", () => _window?.Peek());
         Add("Refresh now", () => _shell.RefreshNow.Execute(null));
+        if (button is not null) Add("Customize dashboard", () => _shell.Customize.Execute(null), enabled: _shell.Customize.CanExecute(null));
         menu.Items.Add(new Separator());
         // One or the other, or neither for an ordinary window.
         Add("Stay on top", () => _window?.SetLayer(pinned: false, onTop: !_shell.OnTop), _shell.OnTop);

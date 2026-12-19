@@ -134,7 +134,7 @@
                         <TextBlock Style="{StaticResource Label}" FontSize="12" Text="asking your Pi-hole…" HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Visibility="{Binding WaitingOverview, Converter={StaticResource Shown}}" />
                         <Grid Visibility="{Binding ShowsOverview, Converter={StaticResource Shown}}">
-                            <views:DashboardView DataContext="{Binding Dashboard}" />
+                            <views:DashboardView DataContext="{Binding Dashboard}" Editor="{Binding DataContext.Layout, RelativeSource={RelativeSource AncestorType=Window}}" />
                         </Grid>
                         <DockPanel Visibility="{Binding ShowsPage, Converter={StaticResource Shown}}">
                             <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="16,0,16,12" Padding="14,9" Visibility="{Binding ShowsViewOnly, Converter={StaticResource Shown}}">

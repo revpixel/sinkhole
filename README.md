@@ -15,6 +15,9 @@ For Pi-hole v6 and Windows 10/11. Not affiliated with Pi-hole.
 - How the Pi-hole itself is doing: queries a second, load, memory, uptime and versions
 - Recent queries, and why a domain is blocked
 
+**Customize dashboard**, under the overview and in the menu, picks which sections it shows, in what order and how wide.
+That is only kept on your PC.
+
 ## What it can change
 
 Only after you allow it (Settings > Let SINKHOLE make changes):
