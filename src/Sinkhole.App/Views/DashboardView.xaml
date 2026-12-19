@@ -80,9 +80,9 @@
         <StackPanel Margin="16,0,16,16">
             <Border Style="{StaticResource Card}">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="1000*" MaxWidth="560" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                    <StackPanel Margin="0,0,22,0" VerticalAlignment="Center" Width="132">
+                    <StackPanel Margin="0,0,14,0" VerticalAlignment="Center" Width="104">
                         <TextBlock Style="{StaticResource Label}" Text="SHARE BLOCKED" />
                         <TextBlock FontSize="38" FontWeight="Bold" Margin="0,-2,0,6" HorizontalAlignment="Left" Foreground="{StaticResource Brand}"><Run Text="{Binding Percent, Mode=OneWay}" /><Run Text="%" FontSize="20" /></TextBlock>
                         <c:Meter Height="6" Fraction="{Binding PercentFraction}" Fill="{StaticResource Series2}" />
@@ -105,7 +105,7 @@
                             <TextBlock Style="{StaticResource TileNumber}" Text="{Binding Clients}" />
                         </StackPanel>
                     </UniformGrid>
-                    <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,12,0,0"
+                    <Border Grid.Row="1" Grid.ColumnSpan="3" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,12,0,0"
                             DataContext="{Binding DataContext.Control, RelativeSource={RelativeSource AncestorType=Window}}">
                         <WrapPanel>
                             <TextBlock Text="{Binding Text}" FontWeight="Bold" VerticalAlignment="Center" Margin="0,2,10,2" />

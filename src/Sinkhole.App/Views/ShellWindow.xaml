@@ -4,13 +4,10 @@
         xmlns:views="clr-namespace:Sinkhole.App.Views"
         xmlns:app="clr-namespace:Sinkhole.App"
         xmlns:core="clr-namespace:Sinkhole.Core;assembly=Sinkhole.Core"
-        Title="SINKHOLE" Icon="/Assets/Sinkhole.ico" Width="480" Height="800" MinWidth="380" MinHeight="300"
-        WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="Manual" ShowActivated="False"
+        Title="SINKHOLE" Icon="/Assets/Sinkhole.ico" Width="496" Height="800" MinWidth="396" MinHeight="300"
+        ResizeMode="CanResize" WindowStartupLocation="Manual" ShowActivated="False"
         Background="{StaticResource Bg}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Sans}" FontSize="13.5"
         UseLayoutRounding="True">
-    <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
-    </WindowChrome.WindowChrome>
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="Shown" />
         <app:IsConverter x:Key="Is" />
@@ -50,7 +47,7 @@
         </Rectangle>
 
         <DockPanel>
-            <!-- Header: there is no title bar, so this is also what the window is moved by -->
+            <!-- Header: the window can be moved by this as well as by its title bar -->
             <Grid DockPanel.Dock="Top" Background="Transparent" MouseLeftButtonDown="OnDrag">
                 <DockPanel Margin="16,14,16,12">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">

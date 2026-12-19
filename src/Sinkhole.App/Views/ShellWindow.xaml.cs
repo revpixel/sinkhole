@@ -35,8 +35,8 @@ public partial class ShellWindow : Window
         ShowInTaskbar = !_shell.Pinned;
         Topmost = _shell.OnTop;
         _pin = new DesktopPin(this);
-        // Windows 11 rounds the corners; older versions ignore this.
-        _ = Native.DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, Native.DWMWA_WINDOW_CORNER_PREFERENCE, Native.DWMWCP_ROUND, sizeof(int));
+        TitleBar.Paint(this);
+        TitleBar.OfferSizing(this, !_shell.Pinned);
         Show();
         _pin.Pinned = _shell.Pinned;
 
@@ -50,7 +50,7 @@ public partial class ShellWindow : Window
 
     internal void Peek() => _pin?.Peek();
 
-    /// <summary>Set when the app quits. Until then, closing the window (Alt+F4) only hides it; the tray icon brings it back.</summary>
+    /// <summary>Set when the app quits. Until then, closing the window only hides it; the tray icon brings it back.</summary>
     internal bool Quitting { get; set; }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -62,11 +62,13 @@ public partial class ShellWindow : Window
     internal void SetLayer(bool pinned, bool onTop)
     {
         _shell.Remember(pinned, onTop, Place);
+        if (pinned) WindowState = WindowState.Normal;
         ShowInTaskbar = !pinned;
         if (_pin is null) return;
         // Unpin before going on top, and leave the top before pinning: a pinned window refuses to be raised.
         if (pinned) Topmost = false;
         _pin.Pinned = pinned;
+        TitleBar.OfferSizing(this, !pinned);
         Topmost = onTop;
         if (!pinned) _pin.Peek();
     }
@@ -77,7 +79,8 @@ public partial class ShellWindow : Window
         if (e.PropertyName == nameof(ShellViewModel.Editing) && _shell.Editing is not null) Peek();
     }
 
-    private WindowPlace Place => new(Left, Top, ActualWidth, ActualHeight);
+    private WindowPlace Place => WindowState == WindowState.Normal ? new(Left, Top, ActualWidth, ActualHeight)
+        : new(RestoreBounds.Left, RestoreBounds.Top, RestoreBounds.Width, RestoreBounds.Height);
     private void Moved() { _settled.Stop(); _settled.Start(); }
 
     /// <summary>The saved place, unless a screen has gone and too little of it would show.</summary>
@@ -85,7 +88,7 @@ public partial class ShellWindow : Window
     {
         if (place is null || !double.IsFinite(place.Left + place.Top + place.Width + place.Height)) return null;
         var screens = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
-        var window = new Rect(place.Left, place.Top, Math.Max(380, place.Width), Math.Max(300, place.Height));
+        var window = new Rect(place.Left, place.Top, Math.Max(396, place.Width), Math.Max(300, place.Height));
         var visible = Rect.Intersect(screens, window);
         // The header has to be reachable, or the window couldn't be moved back.
         return !visible.IsEmpty && visible is { Width: >= 120, Height: >= 60 } && window.Top >= screens.Top
@@ -95,7 +98,7 @@ public partial class ShellWindow : Window
     private static WindowPlace Corner()
     {
         var area = SystemParameters.WorkArea;
-        return new WindowPlace(area.Right - 480 - 24, area.Top + 24, 480, Math.Max(300, Math.Min(800, area.Height - 48)));
+        return new WindowPlace(area.Right - 496 - 24, area.Top + 24, 496, Math.Max(300, Math.Min(800, area.Height - 48)));
     }
 
     private void OnDrag(object sender, MouseButtonEventArgs e) { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); }

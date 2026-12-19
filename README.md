@@ -23,7 +23,7 @@ Only after you allow it (Settings > Let SINKHOLE make changes):
 - Add and remove local DNS names. Pi-hole only lets its **main password** do this, so with an app password that page is
   view-only, unless `webserver.api.app_sudo` is on.
 
-Drag it by the header, resize it from any edge, and it remembers its place. The "⋯" button and the tray icon have the
+Drag it by the title bar or header, resize it from any edge, and it remembers its place. The "⋯" button and the tray icon have the
 same menu: bring to front, refresh, stay on top, pin to desktop, start with Windows, quit. If the Pi-hole can't be reached, the last
 numbers stay up, marked as old, and SINKHOLE retries more and more slowly.
 

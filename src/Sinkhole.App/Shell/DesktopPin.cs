@@ -41,7 +41,7 @@ internal sealed class DesktopPin
     public void Peek()
     {
         _peeking = _pinned;
-        if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
+        if (_window.WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(_window); // maximized again, if it was
         _window.Show();
         SetWindowPos(_handle, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
         _window.Activate();
