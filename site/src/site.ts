@@ -6,11 +6,8 @@ import { marked } from "marked";
 /** The Microsoft Store listing, such as https://apps.microsoft.com/detail/<Store ID>. null shows "Coming soon". */
 export const STORE_URL: string | null = null;
 
-/** The public repository. null leaves its links out: set it once the repository is public. */
-export const SOURCE_URL: string | null = "https://github.com/revpixel/sinkhole";
-
-/** Where people reach the publisher, for support and privacy questions. */
-export const CONTACT_EMAIL = "support@cyberdynenetwork.com";
+/** The public repository: its source, and where people report issues. */
+export const SOURCE_URL = "https://github.com/revpixel/sinkhole";
 
 const bag = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 12H5.2L4 8z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></svg>';
 const mark = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8" /><stop offset="1" stop-color="#a78bfa" /></linearGradient></defs><path d="M16 2.5l11.7 6.75v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="url(#mk)" stroke-width="2" stroke-linejoin="round" /><circle cx="16" cy="16" r="3.2" fill="url(#mk)" /><path d="M16 12.8V7M18.8 17.6l5 2.9M13.2 17.6l-5 2.9" stroke="url(#mk)" stroke-width="1.8" stroke-linecap="round" /></svg>';
@@ -36,10 +33,10 @@ function header(page: string): string {
 			</header>`;
 }
 
-function footer(store: string | null, source: string | null): string {
-	const extra = (store ? `<a href="${store}">Microsoft Store</a>` : "") + (source ? `<a href="${source}">Source</a>` : "");
+function footer(store: string | null): string {
+	const extra = (store ? `<a href="${store}">Microsoft Store</a>` : "") + `<a href="${SOURCE_URL}">Source</a><a href="${SOURCE_URL}/issues">Issues</a>`;
 	return `<footer class="foot">
-				<nav class="foot-links" aria-label="Footer"><a href="https://cyberdynenetwork.com/">Cyberdyne Network</a>${extra}<a href="/help/">Help</a><a href="/privacy/">Privacy</a><a href="mailto:${CONTACT_EMAIL}">Contact</a></nav>
+				<nav class="foot-links" aria-label="Footer"><a href="https://cyberdynenetwork.com/">Cyberdyne Network</a>${extra}<a href="/help/">Help</a><a href="/privacy/">Privacy</a></nav>
 				<p>SINKHOLE · © 2026 cyberdynenetwork.com</p>
 				<p class="fine">Pi-hole is a registered trademark of Pi-hole LLC. SINKHOLE is an independent app, not affiliated with or endorsed by Pi-hole.</p>
 			</footer>`;
@@ -67,16 +64,16 @@ export function privacyPolicy(): { updated: string; toc: string; body: string } 
 }
 
 /** Fills every slot in a page. Unknown ones are left alone so the tests can catch them. */
-export function fillPage(html: string, store: string | null = STORE_URL, source: string | null = SOURCE_URL): string {
+export function fillPage(html: string, store: string | null = STORE_URL): string {
 	const policy = html.includes("<!--privacy:") ? privacyPolicy() : null;
 	return html
 		.replace(/<!--header:(.+?)-->/, (_, page: string) => header(page))
-		.replace("<!--footer-->", () => footer(store, source))
+		.replace("<!--footer-->", () => footer(store))
 		.replace("<!--privacy:toc-->", () => policy?.toc ?? "")
 		.replace("<!--privacy:body-->", () => policy?.body ?? "")
 		.replace("<!--privacy:updated-->", () => policy?.updated ?? "")
 		.replaceAll("<!--store:button-->", () => storeButton(store))
 		.replaceAll("<!--store:link-->", () => (store ? `<a href="${store}">the Microsoft Store</a>` : "the Microsoft Store"))
-		.replaceAll("<!--source:button-->", () => (source ? `<a class="btn" href="${source}">Source on GitHub</a>` : ""))
-		.replaceAll("%CONTACT_EMAIL%", CONTACT_EMAIL);
+		.replaceAll("<!--source:button-->", () => `<a class="btn" href="${SOURCE_URL}">Source on GitHub</a>`)
+		.replaceAll("%SOURCE_URL%", SOURCE_URL);
 }

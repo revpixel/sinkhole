@@ -13,15 +13,18 @@ test("the Store button says Coming soon without a listing, and links to it with 
 	assert.ok(STORE_URL === null || /^https:\/\/apps\.microsoft\.com\/detail\/\w+$/.test(STORE_URL));
 });
 
-test("links to the source only once it is public", () => {
-	assert.doesNotMatch(fillPage(read("index.html"), null, null), /github\.com/);
-	assert.match(fillPage(read("index.html"), null, "https://github.com/a/b"), /Source on GitHub/);
+test("the issue links open templates that exist", () => {
+	for (const p of ["index.html", "help/index.html"]) {
+		const forms = [...fillPage(read(p)).matchAll(/sinkhole\/issues\/new\?template=([\w.]+)"/g)].map((m) => m[1]!);
+		assert.deepEqual(forms, ["bug_report.yml", "feature_request.yml"], p);
+		for (const f of forms) assert.ok(read(`../.github/ISSUE_TEMPLATE/${f}`));
+	}
 });
 
 for (const [p, href] of Object.entries(pages)) {
 	test(`${p}: filled in, in-page links work, right page marked, nothing from elsewhere`, () => {
 		const html = fillPage(read(p));
-		assert.doesNotMatch(html, /<!--(store|source|privacy|header|footer)|%CONTACT_EMAIL%|undefined/);
+		assert.doesNotMatch(html, /<!--(store|source|privacy|header|footer)|%SOURCE_URL%|undefined/);
 		for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `#${id}`);
 		const marked = [...html.matchAll(/href="([^"]+)" aria-current="page"/g)].map((m) => m[1]);
 		assert.deepEqual(marked, href ? [href] : []);

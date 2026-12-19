@@ -4,7 +4,7 @@
 listing links to. Static pages in the Cyberdyne Network design: no JavaScript, no cookies, no analytics, nothing from other
 sites. Hosted as a Cloudflare Worker with static assets.
 
-- `src/site.ts` has what changes: `STORE_URL` (null shows "Coming soon") and `SOURCE_URL` (null leaves the GitHub links out).
+- `src/site.ts` has what changes: `STORE_URL` (null shows "Coming soon") and `SOURCE_URL`.
 - The privacy page is made from `PRIVACY.md` in the root of the repository. Keep that in step with the app.
 
 Needs Node.js 22.18 or later.
