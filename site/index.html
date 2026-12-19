@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>SINKHOLE · Cyberdyne Network</title>
+		<meta name="description" content="SINKHOLE is a free Windows app for Pi-hole v6: live statistics, pausing, domain rules, blocklists and local DNS, on your desktop." />
+		<meta name="theme-color" content="#070a14" />
+		<meta property="og:title" content="SINKHOLE" />
+		<meta property="og:description" content="Your Pi-hole, on your Windows desktop. Free and open source." />
+		<meta property="og:image" content="https://hole.cyberdynenetwork.com/media/overview.png" />
+		<meta property="og:type" content="website" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="/src/web/site.css" />
+	</head>
+	<body>
+		<div class="backdrop" aria-hidden="true"></div>
+
+		<div class="shell">
+			<!--header:/-->
+
+			<main id="main">
+				<section class="hero product">
+					<div class="hero-text">
+						<p class="eyebrow"><span class="path">/systems/</span>sinkhole</p>
+						<h1><span>SINKHOLE</span></h1>
+						<p class="tagline">Your Pi-hole, on your Windows desktop.</p>
+						<p class="desc">See what your Pi-hole blocks, pause it, fix a blocked site and manage your lists, without opening a browser. Free, open source, and it talks to nothing but your Pi-hole.</p>
+						<div class="actions">
+							<!--store:button-->
+							<a class="btn" href="/help/">Read the help</a>
+							<!--source:button-->
+						</div>
+						<ul class="specs"><li>Windows 10 &amp; 11</li><li>x64 · ARM64</li><li>Pi-hole v6</li></ul>
+					</div>
+					<figure class="shot"><img src="/media/narrow.png" width="480" height="999" alt="SINKHOLE in a narrow window: 24.6% of queries blocked, a chart of the last 24 hours and the top blocked domains." /></figure>
+				</section>
+
+				<section class="block" aria-labelledby="see-h">
+					<h2 id="see-h"><span class="path">/</span>See it<span class="rule" aria-hidden="true"></span></h2>
+					<figure class="screen">
+						<img src="/media/overview.png" width="1440" height="1139" loading="lazy" alt="The overview in a wide window: statistics, queries and client activity over the last 24 hours, top domains and clients, query types and upstream servers." />
+						<figcaption>Show the sections you want, in the order you want. Made-up demo data.</figcaption>
+					</figure>
+				</section>
+
+				<section class="block" aria-labelledby="do-h">
+					<h2 id="do-h"><span class="path">/</span>What it does<span class="rule" aria-hidden="true"></span></h2>
+					<div class="feature-grid">
+						<div class="card"><h3>Overview</h3><p>Queries, share blocked, top domains and clients, query types, upstream servers, and how the Pi-hole itself is doing.</p></div>
+						<div class="card"><h3>Pause</h3><p>For 5 minutes, 30 minutes or until you resume, from every page. The Pi-hole keeps the time, so blocking comes back even if the app is closed.</p></div>
+						<div class="card"><h3>Why is it blocked?</h3><p>See the latest queries, which list or rule blocked one, and allow or block it on the spot.</p></div>
+						<div class="card"><h3>Blocklists</h3><p>Switch lists on and off, add or remove them, and download them all again.</p></div>
+						<div class="card"><h3>Local DNS</h3><p>Give your devices names, such as <code>nas.home</code>.</p></div>
+						<div class="card"><h3>Your desktop, your way</h3><p>Pin it behind your windows, keep it on top, or tuck it into the tray. Arrange the dashboard to suit you.</p></div>
+					</div>
+				</section>
+
+				<section class="block" aria-labelledby="why-h">
+					<h2 id="why-h"><span class="path">/</span>Built to be trusted<span class="rule" aria-hidden="true"></span></h2>
+					<ul class="principles">
+						<li><b>Only looks, at first</b><span>It changes nothing on your Pi-hole until you allow it in Settings.</span></li>
+						<li><b>Only your Pi-hole</b><span>No telemetry, no accounts, no servers of ours.</span></li>
+						<li><b>Password encrypted</b><span>By Windows, for your account. App passwords work too, also with two-factor sign-in.</span></li>
+						<li><b>One certificate</b><span>It trusts the exact certificate you confirm, rather than ignoring errors.</span></li>
+					</ul>
+				</section>
+
+				<section class="block" aria-labelledby="support-h">
+					<h2 id="support-h"><span class="path">/</span>Support<span class="rule" aria-hidden="true"></span></h2>
+					<ul class="support">
+						<li><a class="card support-link" href="/help/"><span class="support-title">Help</span><span class="support-text">Connecting, passwords, pausing, rules, lists, local DNS and troubleshooting.</span></a></li>
+						<li><a class="card support-link" href="mailto:%CONTACT_EMAIL%"><span class="support-title">Contact us</span><span class="support-text">Questions, problems or ideas. Please never send your Pi-hole password.</span></a></li>
+					</ul>
+				</section>
+			</main>
+
+			<!--footer-->
+		</div>
+	</body>
+</html>

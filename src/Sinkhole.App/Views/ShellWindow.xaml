@@ -14,6 +14,7 @@
     </Window.Resources>
     <Window.InputBindings>
         <KeyBinding Key="F5" Command="{Binding RefreshNow}" />
+        <KeyBinding Key="F1" Command="{Binding OpenHelp}" />
     </Window.InputBindings>
 
     <Grid>
@@ -58,6 +59,9 @@
                         <Button Style="{StaticResource Quiet}" Command="{Binding OpenSettings}" ToolTip="Settings" AutomationProperties.Name="Settings"
                                 Visibility="{Binding ShowsDashboard, Converter={StaticResource Shown}}">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE713;" />
+                        </Button>
+                        <Button Style="{StaticResource Quiet}" Command="{Binding OpenHelp}" ToolTip="Help, in your browser (F1)" AutomationProperties.Name="Help">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE897;" />
                         </Button>
                         <Button Style="{StaticResource Quiet}" Click="OnMenu" ToolTip="Menu" AutomationProperties.Name="Menu">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE712;" />

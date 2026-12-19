@@ -63,6 +63,7 @@ public sealed class ShellViewModel : Observable
 
     public Command RefreshNow { get; }
     public Command OpenSettings { get; }
+    public Command OpenHelp { get; } = new(() => Links.Open(Links.Help));
 
     public Command TurnOnChanges { get; }
     public Command Customize { get; }

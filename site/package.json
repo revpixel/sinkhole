@@ -1,0 +1,24 @@
+{
+	"name": "sinkhole-site",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "cf dev",
+		"build": "cf build",
+		"deploy": "cf deploy",
+		"typecheck": "cf workers types && tsc",
+		"test": "node --test \"test/**/*.test.ts\""
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "^2.0.0-rc.1",
+		"cf": "^1.0.0-beta.31",
+		"@types/node": "^24.0.0",
+		"marked": "^16.0.0",
+		"typescript": "^7.0.2",
+		"vite": "^8.3.0"
+	},
+	"dependencies": {
+		"@fontsource-variable/jetbrains-mono": "^5.3.0",
+		"@fontsource-variable/space-grotesk": "^5.3.0"
+	}
+}

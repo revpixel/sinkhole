@@ -1,0 +1,8 @@
+<Project>
+  <!-- Copy to Publisher.local.props (Git ignores it) and fill in from Partner Center > Product identity. -->
+  <PropertyGroup>
+    <SinkholeStoreIdentityName></SinkholeStoreIdentityName>
+    <SinkholeStorePublisher></SinkholeStorePublisher>
+    <SinkholeStorePublisherDisplayName></SinkholeStorePublisherDisplayName>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Help · SINKHOLE</title>
+		<meta name="description" content="How to connect SINKHOLE to your Pi-hole, pause blocking, allow a site, and manage lists and local DNS." />
+		<meta name="theme-color" content="#070a14" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="/src/web/site.css" />
+	</head>
+	<body>
+		<div class="backdrop" aria-hidden="true"></div>
+
+		<div class="shell">
+			<!--header:/help/-->
+
+			<main id="main">
+				<section class="page-head">
+					<p class="eyebrow"><span class="path">/sinkhole/</span>help</p>
+					<h1><span>Help</span></h1>
+					<p class="desc">How to connect SINKHOLE to your Pi-hole, and what you can do with it.</p>
+				</section>
+				<div class="doc-layout">
+					<nav class="toc" aria-label="On this page"><p>On this page</p><ol>
+<li><a href="#start">Getting started</a></li>
+<li><a href="#password">Which password?</a></li>
+<li><a href="#certificate">The certificate question</a></li>
+<li><a href="#changes">Allow changes</a></li>
+<li><a href="#pause">Pause blocking</a></li>
+<li><a href="#blocked">A site doesn't work</a></li>
+<li><a href="#domains">Allow and block domains</a></li>
+<li><a href="#lists">Blocklists</a></li>
+<li><a href="#dns">Local DNS names</a></li>
+<li><a href="#customize">Customize the dashboard</a></li>
+<li><a href="#window">Window, tray and startup</a></li>
+<li><a href="#refresh">Refreshing</a></li>
+<li><a href="#trouble">Troubleshooting</a></li>
+<li><a href="#remove">Uninstall</a></li>
+<li><a href="#contact">Contact</a></li>
+					</ol></nav>
+					<article class="doc">
+<section id="start" aria-labelledby="start-h"><h2 id="start-h"><span class="path">/</span>Getting started<span class="rule" aria-hidden="true"></span></h2>
+<ol>
+<li>Install SINKHOLE from <!--store:link-->.</li>
+<li>Enter your Pi-hole's address, such as <code>pi.hole</code> or <code>192.168.1.2</code>.</li>
+<li>Enter a password (see <a href="#password">which password</a>), or leave it blank if your Pi-hole has none.</li>
+<li>Choose <span class="ui">Connect</span>. If SINKHOLE shows a certificate, see <a href="#certificate">the certificate question</a>.</li>
+</ol>
+<h3>What you need</h3>
+<ul>
+<li>Windows 10 version 1809 or later, or Windows 11, on an x64 or ARM64 PC.</li>
+<li>A Pi-hole that your PC can reach, with <strong>version 6</strong>. Version 5 and older work differently and aren't supported.</li>
+</ul></section>
+<section id="password" aria-labelledby="password-h"><h2 id="password-h"><span class="path">/</span>Which password?<span class="rule" aria-hidden="true"></span></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Password</th><th>What it can do</th></tr></thead>
+<tbody>
+<tr><td>App password</td><td>Everything except changing local DNS names. It works with two-factor sign-in, and you can cancel it without changing your main password. <strong>The safest choice.</strong></td></tr>
+<tr><td>Main password</td><td>Everything, including local DNS names. It doesn't work here if two-factor sign-in is on.</td></tr>
+</tbody></table></div>
+<p>To make an app password, open your Pi-hole's own web page and go to <span class="ui">Settings → Web interface / API</span>. If you don't see the option, switch that page to expert mode.</p>
+<p>What a password can't do is greyed out in SINKHOLE. To let an app password change local DNS names as well, turn on <code>webserver.api.app_sudo</code> in your Pi-hole's settings.</p>
+<p>Windows encrypts the saved password for your account. You can remove it any time with <span class="ui">Remove the saved password</span> in Settings.</p></section>
+<section id="certificate" aria-labelledby="certificate-h"><h2 id="certificate-h"><span class="path">/</span>The certificate question<span class="rule" aria-hidden="true"></span></h2>
+<p>Pi-hole makes its own HTTPS certificate, which Windows doesn't know. The first time, SINKHOLE shows its fingerprint and asks whether to trust it.</p>
+<p>Choose <span class="ui">Trust this certificate</span> only if you're on your own network. SINKHOLE then accepts that one certificate and refuses any other untrusted one.</p>
+<p>If your Pi-hole gets a new certificate, for example after a reinstall, you have to trust the new one in Settings. If you didn't expect that, find out why first.</p></section>
+<section id="changes" aria-labelledby="changes-h"><h2 id="changes-h"><span class="path">/</span>Allow changes<span class="rule" aria-hidden="true"></span></h2>
+<p>At first SINKHOLE only looks. To pause blocking or edit anything, turn on <span class="ui">Let SINKHOLE make changes</span> in Settings, or choose <span class="ui">Allow changes</span> where it's offered.</p></section>
+<section id="pause" aria-labelledby="pause-h"><h2 id="pause-h"><span class="path">/</span>Pause blocking<span class="rule" aria-hidden="true"></span></h2>
+<p>The <span class="ui">blocking on</span> button at the top is on every page. Choose it to pause for 5 minutes, 30 minutes or until you resume. The button counts down, and <span class="ui">Resume blocking</span> ends the pause early.</p>
+<p>The Pi-hole keeps the time, so blocking comes back even if you close SINKHOLE. Devices remember answers for a while, so a site may need a minute to change.</p></section>
+<section id="blocked" aria-labelledby="blocked-h"><h2 id="blocked-h"><span class="path">/</span>A site doesn't work<span class="rule" aria-hidden="true"></span></h2>
+<ol>
+<li>Open the site, so that it fails.</li>
+<li>In SINKHOLE, open <span class="ui">queries</span>. The latest blocked ones are at the top, with the device that asked.</li>
+<li>Choose <span class="ui">why?</span> to see which list or rule blocked one, or <span class="ui">allow</span> to allow it.</li>
+</ol>
+<p>Not sure it's your Pi-hole? Pause blocking for 5 minutes and try the site again.</p></section>
+<section id="domains" aria-labelledby="domains-h"><h2 id="domains-h"><span class="path">/</span>Allow and block domains<span class="rule" aria-hidden="true"></span></h2>
+<p>On <span class="ui">domains</span>, enter a domain and choose <span class="ui">Check</span>, <span class="ui">Allow</span> or <span class="ui">Block</span>. You can paste a whole web address.</p>
+<p>In Pi-hole an allow rule beats a block rule. So when you block a domain that had its own allow rule, SINKHOLE removes that rule and tells you.</p>
+<p><span class="ui">Your rules</span> lists what you have, including patterns. To remove one, choose <span class="ui">remove</span> and then <span class="ui">sure?</span>.</p></section>
+<section id="lists" aria-labelledby="lists-h"><h2 id="lists-h"><span class="path">/</span>Blocklists<span class="rule" aria-hidden="true"></span></h2>
+<p>On <span class="ui">lists</span>, switch a list on or off, add one by its web address, or remove one. A new list does nothing until it's downloaded: choose <span class="ui">Update now</span>, which can take a few minutes.</p>
+<p>"Last download failed" means your Pi-hole couldn't fetch the list. Check its address, or remove it if it's gone.</p></section>
+<section id="dns" aria-labelledby="dns-h"><h2 id="dns-h"><span class="path">/</span>Local DNS names<span class="rule" aria-hidden="true"></span></h2>
+<p>On <span class="ui">local dns</span>, give a device a name by entering the name and its address, for example <code>nas.home</code> and <code>192.168.1.10</code>. Enter another name instead of an address to make an alias.</p>
+<div class="callout"><p>Adding or removing an <strong>alias</strong> makes Pi-hole restart its DNS, so names may not work for a few seconds.</p></div>
+<p>This normally needs the <a href="#password">main password</a>.</p></section>
+<section id="customize" aria-labelledby="customize-h"><h2 id="customize-h"><span class="path">/</span>Customize the dashboard<span class="rule" aria-hidden="true"></span></h2>
+<p>Choose <span class="ui">customize dashboard</span> under the overview, or in the <span class="ui">⋯</span> menu.</p>
+<ul>
+<li>Clear a box to hide a section. It keeps its place for when you bring it back.</li>
+<li>Drag a section by its handle, or use the arrows, to move it.</li>
+<li><span class="ui">auto</span> shares a row with a neighbor that is on auto too, when the window is wide enough. <span class="ui">full</span> always gets its own row.</li>
+</ul>
+<p>Changes save as you go. <span class="ui">Done</span> or Esc finishes, and <span class="ui">reset dashboard layout</span> brings back the original.</p></section>
+<section id="window" aria-labelledby="window-h"><h2 id="window-h"><span class="path">/</span>Window, tray and startup<span class="rule" aria-hidden="true"></span></h2>
+<ul>
+<li><span class="ui">Pin to desktop</span> keeps SINKHOLE behind your other windows, even when you show the desktop. <span class="ui">Stay on top</span> keeps it in front. Both are in the <span class="ui">⋯</span> menu.</li>
+<li>The X hides SINKHOLE to the tray, by the clock. Choose its icon there to bring it back. To make the X quit, turn off <span class="ui">Close to tray</span> in Settings.</li>
+<li><span class="ui">Start with Windows</span> is in the same menu. If you switched it off in Windows' own settings, Windows only lets you switch it on again there, and SINKHOLE opens that page for you.</li>
+</ul></section>
+<section id="refresh" aria-labelledby="refresh-h"><h2 id="refresh-h"><span class="path">/</span>Refreshing<span class="rule" aria-hidden="true"></span></h2>
+<p>In Settings, choose how often the numbers update: from every 5 seconds to every 5 minutes, or off. F5 refreshes at once.</p>
+<p>SINKHOLE also checks every 5 seconds whether blocking is on, unless auto refresh is off, so a pause from somewhere else shows up quickly. It rests while your PC is locked.</p></section>
+<section id="trouble" aria-labelledby="trouble-h"><h2 id="trouble-h"><span class="path">/</span>Troubleshooting<span class="rule" aria-hidden="true"></span></h2>
+<dl class="faq">
+<dt>It can't reach my Pi-hole</dt><dd>Open the same address in a browser on this PC. If that fails too, check that the Pi-hole is on and that you're on the same network. A VPN can get in the way.</dd>
+<dt>The password is refused</dt><dd>With two-factor sign-in on, only an <a href="#password">app password</a> works. An app password stops working when you make a new one.</dd>
+<dt>"Showing older numbers"</dt><dd>The connection dropped. SINKHOLE keeps the last numbers and tries again, more and more slowly. <span class="ui">Try again</span> does it now.</dd>
+<dt>Some buttons are grey</dt><dd>Point at one to see why. Either <a href="#changes">changes are turned off</a>, or your <a href="#password">app password</a> isn't allowed to do that.</dd>
+<dt>The saved password can't be read</dt><dd>It only works for the same Windows account and Pi-hole address. Enter it again in Settings.</dd>
+</dl></section>
+<section id="remove" aria-labelledby="remove-h"><h2 id="remove-h"><span class="path">/</span>Uninstall<span class="rule" aria-hidden="true"></span></h2>
+<p>Uninstall SINKHOLE like any other app, in Windows' <span class="ui">Settings → Apps</span>. That removes its settings and the saved password too. Nothing on your Pi-hole changes.</p>
+<p>If you used an app password, you can cancel it on your Pi-hole's web page.</p></section>
+<section id="contact" aria-labelledby="contact-h"><h2 id="contact-h"><span class="path">/</span>Contact<span class="rule" aria-hidden="true"></span></h2>
+<p>Write to <a href="mailto:%CONTACT_EMAIL%">%CONTACT_EMAIL%</a>. Say which SINKHOLE version you have (at the bottom of Settings), your Pi-hole version, and what you saw. Please never send a password.</p></section>
+					</article>
+				</div>
+			</main>
+
+			<!--footer-->
+		</div>
+	</body>
+</html>

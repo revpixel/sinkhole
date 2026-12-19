@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- build/package-msix.ps1 fills in the {{…}} values. The Store signs the package. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity Name="{{IdentityName}}" Publisher="{{Publisher}}" Version="{{Version}}" ProcessorArchitecture="{{Architecture}}" />
+
+  <Properties>
+    <DisplayName>SINKHOLE</DisplayName>
+    <PublisherDisplayName>{{PublisherDisplayName}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Your Pi-hole, on your Windows desktop.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="SINKHOLE" Executable="Sinkhole.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="SINKHOLE" Description="Your Pi-hole, on your Windows desktop." BackgroundColor="#070A14"
+                          Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- "Start with Windows". Off until the user switches it on. The name is also in Shell/AutoStart.cs. -->
+        <desktop:Extension Category="windows.startupTask" Executable="Sinkhole.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="SinkholeStartup" Enabled="false" DisplayName="SINKHOLE" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- An ordinary desktop (Win32) app. It asks for nothing else. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

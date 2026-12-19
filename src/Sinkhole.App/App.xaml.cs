@@ -78,8 +78,9 @@ public partial class App : Application
     }
 
     /// <param name="button">The header button the menu belongs under, or null for the notification-area icon.</param>
-    private void ShowMenu(UIElement? button)
+    private async void ShowMenu(UIElement? button)
     {
+        var autoStart = await AutoStart.ReadAsync();
         var menu = new ContextMenu();
         void Add(string text, Action run, bool ticked = false, bool enabled = true)
         {
@@ -95,8 +96,10 @@ public partial class App : Application
         // One or the other, or neither for an ordinary window.
         Add("Stay on top", () => _window?.SetLayer(pinned: false, onTop: !_shell.OnTop), _shell.OnTop);
         Add("Pin to desktop", () => _window?.SetLayer(pinned: !_shell.Pinned, onTop: false), _shell.Pinned);
-        Add("Start with Windows", () => AutoStart.Enabled = !AutoStart.Enabled, AutoStart.Enabled, AutoStart.Available);
+        Add(autoStart == AutoStartState.OffInWindows ? "Start with Windows…" : "Start with Windows", () => _ = AutoStart.SwitchAsync(autoStart),
+            autoStart == AutoStartState.On, autoStart != AutoStartState.Unavailable);
         menu.Items.Add(new Separator());
+        Add("Help", () => _shell.OpenHelp.Execute(null));
         Add("Quit", Quit);
 
         menu.PlacementTarget = button;
