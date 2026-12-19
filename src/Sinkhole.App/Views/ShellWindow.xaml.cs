@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -21,6 +23,8 @@ public partial class ShellWindow : Window
         (_shell, _showMenu, _quit) = (shell, showMenu, quit);
         DataContext = shell;
         InitializeComponent();
+        // In a narrow window the blocking button needs the room, and the title bar has the name too.
+        SizeChanged += (_, e) => Wordmark.Visibility = e.NewSize.Width < 480 ? Visibility.Collapsed : Visibility.Visible;
         _settled.Tick += (_, _) =>
         {
             _settled.Stop();
@@ -108,5 +112,29 @@ public partial class ShellWindow : Window
     }
 
     private void OnDrag(object sender, MouseButtonEventArgs e) { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); }
+    private void OnBlocking(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = (UIElement)sender, Placement = PlacementMode.Bottom };
+        void Add(string text, ICommand command) => menu.Items.Add(new MenuItem { Header = text, Command = command });
+        var control = _shell.Control;
+        if (_shell.ChangeHint is not null)
+        {
+            menu.Items.Add(new MenuItem { Header = "SINKHOLE is only looking for now", IsEnabled = false });
+            Add("Allow changes", _shell.TurnOnChanges);
+        }
+        else
+        {
+            if (control.IsOff)
+            {
+                Add("Resume blocking", control.Resume);
+                menu.Items.Add(new Separator());
+            }
+            Add("Pause for 5 minutes", control.PauseShort);
+            Add("Pause for 30 minutes", control.PauseLong);
+            Add("Pause until I resume", control.PauseOpen);
+        }
+        menu.IsOpen = true;
+    }
+
     private void OnMenu(object sender, RoutedEventArgs e) => _showMenu((UIElement)sender);
 }

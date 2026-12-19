@@ -19,7 +19,7 @@ For Pi-hole v6 and Windows 10/11. Not affiliated with Pi-hole.
 
 Only after you allow it (Settings > Let SINKHOLE make changes):
 
-- Pause blocking for 5 or 30 minutes, or until you resume it. The Pi-hole counts down itself, so closing the app doesn't matter.
+- Pause blocking for 5 or 30 minutes, or until you resume it, from the button at the top of every page. The Pi-hole counts down itself, so closing the app doesn't matter.
 - Allow or block a domain, and remove rules
 - Switch blocklists on and off, add or remove them, and update them all
 - Add and remove local DNS names. Pi-hole only lets its **main password** do this, so with an app password that page is

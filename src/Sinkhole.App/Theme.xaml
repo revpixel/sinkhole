@@ -132,6 +132,28 @@
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
     </Style>
 
+    <!-- The blocking indicator. It only looks like a button when there is something to switch. -->
+    <Style x:Key="Pill" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Background="{StaticResource Bg}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="11" Height="22" Padding="9,0">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Cyan}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Face" Property="Background" Value="Transparent" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="Transparent" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- A number that leads to its page -->
     <Style x:Key="Tile" TargetType="Button">
         <Setter Property="Cursor" Value="Hand" />

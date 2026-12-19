@@ -71,31 +71,37 @@
                     </Canvas>
                     <StackPanel VerticalAlignment="Center">
                         <DockPanel>
-                            <TextBlock Text="S I N K H O L E" FontFamily="{StaticResource Mono}" FontWeight="Bold" FontSize="14"
+                            <TextBlock x:Name="Wordmark" Margin="0,0,10,0" Text="S I N K H O L E" FontFamily="{StaticResource Mono}" FontWeight="Bold" FontSize="14"
                                        Foreground="{StaticResource Brand}" AutomationProperties.Name="SINKHOLE" />
-                            <Ellipse Width="7" Height="7" Margin="12,1,6,0" VerticalAlignment="Center">
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse">
-                                        <Setter Property="Fill" Value="{StaticResource Muted}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Blocking}" Value="{x:Static core:BlockingState.On}">
-                                                <Setter Property="Fill" Value="{StaticResource Ok}" />
-                                                <Setter Property="Effect">
-                                                    <Setter.Value><DropShadowEffect Color="#34D399" BlurRadius="8" ShadowDepth="0" /></Setter.Value>
-                                                </Setter>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Blocking}" Value="{x:Static core:BlockingState.Off}">
-                                                <Setter Property="Fill" Value="{StaticResource Warn}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding HasProblem}" Value="True">
-                                                <Setter Property="Fill" Value="{StaticResource Danger}" />
-                                                <Setter Property="Effect" Value="{x:Null}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
-                            <TextBlock Style="{StaticResource Label}" Text="{Binding BlockingText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <Button x:Name="BlockingButton" Style="{StaticResource Pill}" Click="OnBlocking" IsEnabled="{Binding CanSwitchBlocking}" Margin="0,-3,6,-3" HorizontalAlignment="Left"
+                                    ToolTip="Pause or resume blocking" AutomationProperties.Name="{Binding BlockingText}" AutomationProperties.HelpText="Pause or resume blocking">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Margin="0,1,6,0" VerticalAlignment="Center">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{StaticResource Muted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Blocking}" Value="{x:Static core:BlockingState.On}">
+                                                        <Setter Property="Fill" Value="{StaticResource Ok}" />
+                                                        <Setter Property="Effect">
+                                                            <Setter.Value><DropShadowEffect Color="#34D399" BlurRadius="8" ShadowDepth="0" /></Setter.Value>
+                                                        </Setter>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Blocking}" Value="{x:Static core:BlockingState.Off}">
+                                                        <Setter Property="Fill" Value="{StaticResource Warn}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding HasProblem}" Value="True">
+                                                        <Setter Property="Fill" Value="{StaticResource Danger}" />
+                                                        <Setter Property="Effect" Value="{x:Null}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <TextBlock Style="{StaticResource Label}" Text="{Binding BlockingText}" VerticalAlignment="Center" />
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="8" Foreground="{StaticResource Muted}" Margin="6,1,0,0" VerticalAlignment="Center" Visibility="{Binding CanSwitchBlocking, Converter={StaticResource Shown}}" />
+                                </StackPanel>
+                            </Button>
                         </DockPanel>
                         <TextBlock Style="{StaticResource Label}" Text="{Binding Status}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                     </StackPanel>

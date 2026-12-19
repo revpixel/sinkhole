@@ -51,7 +51,7 @@ public abstract class Page(ShellViewModel shell) : Observable
     }
 }
 
-/// <summary>Pausing and resuming, on the overview.</summary>
+/// <summary>Pausing and resuming, from the header.</summary>
 public sealed class BlockingControl : Page
 {
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -61,7 +61,7 @@ public sealed class BlockingControl : Page
     {
         _clock.Tick += (_, _) =>
         {
-            Changed(nameof(Text));
+            Shell.BlockingTextChanged();
             if (_status.Until > DateTimeOffset.Now) return;
             _clock.Stop();
             Shell.RefreshNow.Execute(null);
@@ -80,13 +80,13 @@ public sealed class BlockingControl : Page
     public BlockingState State => _status.State;
     public bool IsOn => State == BlockingState.On;
     public bool IsOff => State == BlockingState.Off;
+    /// <summary>For the header, so in few words.</summary>
     public string Text => State switch
     {
-        BlockingState.On => "Blocking is on",
-        BlockingState.Off when _status.Until is { } until && until > DateTimeOffset.Now => $"Paused, back on in {Left(until - DateTimeOffset.Now)}",
-        BlockingState.Off when _status.Until is not null => "Coming back on…",
-        BlockingState.Off => "Blocking is off",
-        _ => "Blocking status unknown",
+        BlockingState.On => "blocking on",
+        BlockingState.Off when _status.Until is { } until && until > DateTimeOffset.Now => $"paused {Left(until - DateTimeOffset.Now)}",
+        BlockingState.Off when _status.Until is not null => "resuming…",
+        _ => "blocking off",
     };
 
     private static string Left(TimeSpan time) => time.TotalHours >= 1 ? time.ToString(@"h\:mm\:ss") : time.ToString(@"m\:ss");
@@ -95,7 +95,7 @@ public sealed class BlockingControl : Page
     {
         _status = status;
         if (IsOff && status.Until is not null) _clock.Start(); else _clock.Stop();
-        Changed(nameof(State), nameof(IsOn), nameof(IsOff), nameof(Text));
+        Shell.BlockingTextChanged();
     }
 
     private void Set(bool on, TimeSpan? duration) => _ = Change(async client =>

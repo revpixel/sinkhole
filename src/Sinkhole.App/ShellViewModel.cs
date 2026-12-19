@@ -138,12 +138,12 @@ public sealed class ShellViewModel : Observable
     public string ProblemTitle => _dashboard is null ? "Can't show your Pi-hole" : "Showing older numbers";
 
     public BlockingState Blocking { get => _blocking; private set { Set(ref _blocking, value); Changed(nameof(BlockingText)); } }
-    public string BlockingText => _problem is not null ? "offline" : _blocking switch
-    {
-        BlockingState.On => "blocking on",
-        BlockingState.Off => "blocking off",
-        _ => _dashboard is null ? "not connected" : "connected",
-    };
+    public string BlockingText => _problem is not null ? "offline"
+        : _blocking != BlockingState.Unknown ? Control.Text
+        : _dashboard is null ? "not connected" : "connected";
+    /// <summary>There is a blocking state to change. Whether the user lets SINKHOLE do so is up to the menu.</summary>
+    public bool CanSwitchBlocking => _problem is null && _blocking != BlockingState.Unknown && _client is not null;
+    internal void BlockingTextChanged() => Changed(nameof(BlockingText), nameof(CanSwitchBlocking));
     public string Status
     {
         get
@@ -282,6 +282,6 @@ public sealed class ShellViewModel : Observable
     private void Report(PiholeException? problem)
     {
         _problem = problem;
-        Changed(nameof(Problem), nameof(HasProblem), nameof(ProblemTitle), nameof(BlockingText), nameof(Status), nameof(WaitingOverview));
+        Changed(nameof(Problem), nameof(HasProblem), nameof(ProblemTitle), nameof(BlockingText), nameof(CanSwitchBlocking), nameof(Status), nameof(WaitingOverview));
     }
 }
