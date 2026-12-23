@@ -7,10 +7,15 @@ For Pi-hole v6 and Windows 10/11. Not affiliated with Pi-hole.
 
 [Website](https://hole.cyberdynenetwork.com/) · [Help](https://hole.cyberdynenetwork.com/help/) · [Privacy](PRIVACY.md)
 
-[![Microsoft Store: coming soon](docs/store-button-soon.svg)](https://hole.cyberdynenetwork.com/)
+[![Get it from Microsoft](docs/store-button.svg)](https://apps.microsoft.com/detail/9N5GGQTJFS4C)
 
-Just want to use it? It will be free in the Microsoft Store. Want to make it your own? Fork it and see
-[Building](#building).
+Just want to use it? It's free in the Microsoft Store. Want to make it your own? Fork it and see [Building](#building).
+
+Or install it from a terminal:
+
+```powershell
+winget install --id 9N5GGQTJFS4C --source msstore
+```
 
 ![The SINKHOLE overview, with made-up demo data](docs/store/1-overview.png)
 

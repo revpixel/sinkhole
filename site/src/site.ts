@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { marked } from "marked";
 
 /** The Microsoft Store listing, such as https://apps.microsoft.com/detail/<Store ID>. null shows "Coming soon". */
-export const STORE_URL: string | null = null;
+export const STORE_URL: string | null = "https://apps.microsoft.com/detail/9N5GGQTJFS4C";
 
 /** The public repository: its source, and where people report issues. */
 export const SOURCE_URL = "https://github.com/revpixel/sinkhole";
